@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Planification des menus";
+    var today = DateOnly.FromDateTime(DateTime.Now);
 }
 
 <h1>Planification des menus</h1>
@@ -57,7 +58,7 @@
                 <td class="text-end" style="min-width: 320px;">
                     <a class="btn btn-sm btn-outline-secondary" href="/Admin/DailyMenus/Edit/@menu.Id">Modifier</a>
 
-                    @if (!menu.IsClosed)
+                    @if (!menu.IsClosed && menu.Date >= today)
                     {
                         @* Section 3.3 : fermeture exceptionnelle (raison obligatoire + confirmation) *@
                         <form method="post" action="/Admin/DailyMenus/Close/@menu.Id"

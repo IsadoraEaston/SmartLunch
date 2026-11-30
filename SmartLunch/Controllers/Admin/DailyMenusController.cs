@@ -207,10 +207,18 @@ namespace SmartLunch.Controllers.Admin
                 return RedirectToAction(nameof(Index));
             }
 
+            // On ne ferme pas une journée passée : les repas ont déjà été servis
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            if (menu.Date < today)
+            {
+                TempData["Error"] = "Impossible de fermer une journée passée : les repas ont déjà été servis.";
+                return RedirectToAction(nameof(Index));
+            }
+
             // CloseDayAsync : transaction (annulations + crédits + fermeture, tout ou rien)
             var cancelled = await _credit.CloseDayAsync(menu.Date, reason);
 
-            TempData["Success"] = $"La journée du {menu.Date:yyyy-MM-dd} est fermée. {cancelled} commande(s) annulée(s) et remboursée(s) en crédit.";
+            TempData["Success"] = $"La journée du {menu.Date:dddd d MMMM} est fermée. {cancelled} commande(s) annulée(s) et remboursée(s) en crédit.";
             return RedirectToAction(nameof(Index));
         }
 
