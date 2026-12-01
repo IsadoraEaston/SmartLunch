@@ -11,7 +11,7 @@ sequenceDiagram
     participant DB as ApplicationDbContext
 
     P->>CC: Choisit un repas pour son enfant approuvé
-    CC->>OS: CreateOrder(childId, mealId, date, portion)
+    CC->>OS: PlaceOrderAsync(parentId, childId, date, mealId, extraPortion)
     OS->>DB: Enfant approuvé ? Journée ouverte ? Repas actif ?
     OS->>DB: Règle 8 h 30 + une seule commande active/jour
     OS->>DB: Enregistre la commande (prix copiés au total)

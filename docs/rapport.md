@@ -38,7 +38,7 @@ Projet à deux, réparti par côté pour éviter de modifier les mêmes fichiers
 | Base de données | SQL Server LocalDB |
 | Authentification | ASP.NET Core Identity, rôles `Parent` et `Administrator` |
 | Interface | Vues Razor, Bootstrap |
-| Partage du code | Dépôt GitHub privé, une branche par fonctionnalité, pull request relue avant fusion |
+| Partage du code | Dépôt GitHub public, une branche par fonctionnalité, pull request relue avant fusion |
 
 Conventions : classes et propriétés en anglais ; textes affichés en français ; culture fr-CA pour les dates et les prix.
 
@@ -97,7 +97,6 @@ Sécurité des rôles : contrôleurs Admin protégés par `[Authorize(Roles = Ad
 | Erreur en modifiant les allergies d'un enfant | EF suivait deux objets avec la même clé composée | Effacer en base avec `ExecuteDeleteAsync`, puis recréer l'association |
 | Prix « 7.50 » refusé en fr-CA | La virgule est le séparateur décimal dans la culture française | Point pour la saisie, virgule pour l'affichage |
 | Fermeture d'une journée passée rembourserait des repas déjà servis | L'ancienne action ne contrôlait pas la date | Contrôle `Date >= today` côté serveur ; formulaire masqué pour les jours passés |
-| Double remboursement possible sur la même commande | Une nouvelle fermeture pouvait recréer un crédit | Garde dans le service + index unique sur `OrderId` |
 | Projet « non sûr » pour Git | Un dépôt vide oublié dans le dossier personnel | Dépôt propre au projet, ancien dépôt supprimé |
 | Push réussi, mais rien sur GitHub | Push fait avant le commit | Vérifier que « Changes » est vide avant chaque push |
 
