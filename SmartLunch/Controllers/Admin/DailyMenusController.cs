@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartLunch.Data;
 using SmartLunch.Models;
+using SmartLunch.Services;
 
 namespace SmartLunch.Controllers.Admin
 {
@@ -11,10 +12,12 @@ namespace SmartLunch.Controllers.Admin
     public class DailyMenusController : Controller
     {
         private readonly ApplicationDbContext _db;
+        private readonly ICreditService _credit;
 
-        public DailyMenusController(ApplicationDbContext db)
+        public DailyMenusController(ApplicationDbContext db, ICreditService credit)
         {
             _db = db;
+            _credit = credit;
         }
 
         // GET: Admin/DailyMenus
@@ -178,6 +181,45 @@ namespace SmartLunch.Controllers.Admin
             await _db.SaveChangesAsync();
 
             return RedirectToAction(nameof(Edit), new { id = menu.Id });
+        }
+
+        // POST: Admin/DailyMenus/Close/5
+        // Section 3.3 : fermeture exceptionnelle (tempête, panne de courant).
+        // Annule les commandes actives, rembourse chaque parent et ferme la journée.
+        [HttpPost("Close/{id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Close(int id, string? reason)
+        {
+            var menu = await _db.DailyMenus.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
+            if (menu == null) return NotFound();
+
+            // La raison est obligatoire (validée côté serveur)
+            reason = reason?.Trim();
+            if (string.IsNullOrEmpty(reason))
+            {
+                TempData["Error"] = "Indiquez la raison de la fermeture exceptionnelle.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (menu.IsClosed)
+            {
+                TempData["Error"] = "Cette journée est déjà fermée.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // On ne ferme pas une journée passée : les repas ont déjà été servis
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            if (menu.Date < today)
+            {
+                TempData["Error"] = "Impossible de fermer une journée passée : les repas ont déjà été servis.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // CloseDayAsync : transaction (annulations + crédits + fermeture, tout ou rien)
+            var cancelled = await _credit.CloseDayAsync(menu.Date, reason);
+
+            TempData["Success"] = $"La journée du {menu.Date:dddd d MMMM} est fermée. {cancelled} commande(s) annulée(s) et remboursée(s) en crédit.";
+            return RedirectToAction(nameof(Index));
         }
 
         private async Task LoadMealsAsync(IEnumerable<int>? selectedIds = null)
