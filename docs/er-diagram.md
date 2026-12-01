@@ -2,6 +2,57 @@
 
 Modèle Entity Framework Core Code First, 12 tables. Les clés primaires sont marquées `PK`, les clés étrangères `FK`.
 
+## Aperçu du fil principal (5 entités)
+
+Schéma simplifié du parcours Parent → Enfant → Commande → Repas, avec le remboursement en crédit qui revient au parent. Les tables d'association et les champs détaillés figurent dans le schéma complet ci-dessous.
+
+```mermaid
+erDiagram
+    ApplicationUser ||--o{ Child : "ParentId"
+    ApplicationUser ||--o{ CreditTransaction : "ParentId"
+    Child ||--o{ Order : "ChildId"
+    Meal ||--o{ Order : "MealId"
+    Order ||--o{ CreditTransaction : "OrderId (facultatif)"
+
+    ApplicationUser {
+        string Id PK
+        string FirstName
+        string LastName
+        decimal CreditBalance
+    }
+    Child {
+        int Id PK
+        string FirstName
+        string ClassNumber
+        int Status
+        string ParentId FK
+    }
+    Order {
+        int Id PK
+        int ChildId FK
+        int MealId FK
+        date Date
+        decimal TotalPrice
+        int Status
+    }
+    Meal {
+        int Id PK
+        string Name
+        decimal Price
+        bool IsActive
+    }
+    CreditTransaction {
+        int Id PK
+        string ParentId FK
+        int OrderId FK
+        decimal Amount
+        int Type
+        string Reason
+    }
+```
+
+## Schéma complet (12 tables)
+
 ```mermaid
 erDiagram
     ApplicationUser ||--o{ Child : "ParentId"
