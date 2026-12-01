@@ -10,6 +10,10 @@
 -- le DbSeeder recrée les allergies, les 15 repas et les menus du
 -- 16 novembre au 18 décembre 2026 (jours de semaine).
 --
+-- Attention : le DbSeeder ne recrée PAS les enfants, les commandes, les
+-- favoris ni les messages de contact. Après la réinitialisation, réinscrire
+-- les enfants de démo et les approuver avant la présentation.
+--
 -- Exemple avec LocalDB :
 --   sqlcmd -S "(localdb)\mssqllocaldb" -d aspnet-SmartLunch-a7f2591a-a196-45b3-ab7e-fc5a43b6c853 -E -i scripts\reset-demo.sql
 
