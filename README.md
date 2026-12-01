@@ -13,16 +13,25 @@ Projet de session du cours 420-DW4-AS au Collège LaSalle. Réalisé en ASP.NET 
 
 - .NET SDK 9.0
 - SQL Server LocalDB
+- Outil en ligne de commande `dotnet-ef` (terminal uniquement) : `dotnet tool install --global dotnet-ef`
 
-### Lancer le projet
+### Installation et lancement
+
+**Visual Studio**
 
 1. Cloner le dépôt.
-2. Appliquer les migrations : `Update-Database` dans la Console du gestionnaire de packages, ou `dotnet ef database update --project SmartLunch`.
+2. Ouvrir `SmartLunch.slnx`.
+3. Appliquer les migrations (`Update-Database` dans la Console du gestionnaire de packages), puis lancer avec F5.
+
+**Ligne de commande**
+
+1. Cloner le dépôt.
+2. Appliquer les migrations : `dotnet ef database update --project SmartLunch`.
 3. Lancer l'application : `dotnet run --project SmartLunch --launch-profile http`.
 
 Adresse par défaut : <http://localhost:5065>
 
-Les rôles, les comptes de test et les données de démonstration (allergies, repas, menus) sont créés automatiquement au démarrage en environnement de développement.
+Les rôles, les comptes de test et les données de démonstration (allergies, repas, menus) sont créés automatiquement au démarrage en environnement de développement. Les menus de démonstration couvrent les jours de semaine du 16 novembre au 18 décembre 2026 ; deux journées pédagogiques y sont fermées (20 novembre et 4 décembre).
 
 ### Comptes de test
 
@@ -37,8 +46,9 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 **Administrateur**
 
 - Gestion des repas (prix, allergènes, actif/inactif)
-- Planification des menus
+- Planification des menus (3 repas par journée ouverte)
 - Approbation des inscriptions d'enfants
+- Commandes du jour : liste des commandes actives et totaux par repas (lecture seule)
 
 **Parent**
 
@@ -46,14 +56,24 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 - Calendrier mensuel des repas
 - Formulaire de contact
 
+**En cours de développement**
+
+- Fermeture exceptionnelle d'une journée, avec remboursement des commandes en crédit
+- Commande, modification et annulation côté parent, repas favoris
+
 ### Règles appliquées
 
-- Commande avant 8 h 30 le jour du repas.
-- Portion supplémentaire : 0,75 $.
+- Délai : les jours futurs sont libres ; le jour même, la commande, la modification et l'annulation sont possibles jusqu'à 8 h 30 ; une journée passée est fermée à toute opération.
+- Une seule commande active par enfant et par jour.
+- Aucune commande un jour fermé, un repas inactif ou un repas absent du menu.
+- Prix, frais de portion supplémentaire et crédits sont calculés côté serveur : le formulaire n'envoie que des identifiants, le prix est relu en base.
+- Un parent ne voit que ses propres enfants.
+- Les allergènes des repas sont affichés ; un avertissement signale ceux qui correspondent à une allergie de l'enfant.
+- Si les allergies d'un enfant sont modifiées, son inscription revient en attente d'approbation.
 - Un enfant doit être approuvé pour commander.
-- Annulation avant 8 h 30 : remboursement en crédit.
+- Portion supplémentaire : 0,75 $.
+- Une annulation avant la limite est remboursée en crédit ; un seul remboursement par commande.
 - Fermeture exceptionnelle : toutes les commandes du jour sont annulées et remboursées en crédit.
-- Un seul remboursement par commande.
 
 ### Structure du projet
 
@@ -64,6 +84,11 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 - `SmartLunch/Views` : vues Razor
 - `SmartLunch/Areas/Identity` : pages Identity
 
+### Équipe
+
+- Doris — @IsadoraEaston : côté Parent, entités et contexte de données
+- Xuefeng — @NexPathArchitect : côté Administrateur, services de commande et de crédit
+
 ---
 
 ## English
@@ -72,16 +97,25 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 
 - .NET SDK 9.0
 - SQL Server LocalDB
+- `dotnet-ef` command-line tool (terminal only): `dotnet tool install --global dotnet-ef`
 
-### Run the project
+### Installation and run
+
+**Visual Studio**
 
 1. Clone the repository.
-2. Apply the migrations: `Update-Database` in the Package Manager Console, or `dotnet ef database update --project SmartLunch`.
+2. Open `SmartLunch.slnx`.
+3. Apply the migrations (`Update-Database` in the Package Manager Console), then press F5.
+
+**Command line**
+
+1. Clone the repository.
+2. Apply the migrations: `dotnet ef database update --project SmartLunch`.
 3. Run the application: `dotnet run --project SmartLunch --launch-profile http`.
 
 Default address: <http://localhost:5065>
 
-Roles, test accounts and demo data (allergies, meals, menus) are created automatically on startup in development.
+Roles, test accounts and demo data (allergies, meals, menus) are created automatically on startup in development. The demo menus cover weekdays from November 16 to December 18, 2026; two professional development days are closed (November 20 and December 4).
 
 ### Test accounts
 
@@ -96,8 +130,9 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 **Administrator**
 
 - Meal management (price, allergens, active/inactive)
-- Menu planning
+- Menu planning (3 meals per open day)
 - Child registration approval
+- Daily orders: active orders and totals per meal (read-only)
 
 **Parent**
 
@@ -105,14 +140,24 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 - Monthly meal calendar
 - Contact form
 
+**In progress**
+
+- Exceptional day closure, with orders refunded as credit
+- Parent-side ordering, modification and cancellation, favorite meals
+
 ### Business rules
 
-- Order before 8:30 AM on the meal day.
-- Extra portion: $0.75.
+- Cutoff: future days are free; on the meal day, ordering, modification and cancellation are allowed until 8:30 AM; a past day is closed to any operation.
+- One active order per child per day.
+- No order on a closed day, for an inactive meal, or for a meal missing from the menu.
+- Prices, extra portion fee and credits are calculated server-side: the form sends identifiers only, the price is read back from the database.
+- A parent sees only their own children.
+- Meal allergens are displayed; a warning flags those matching a child's allergy.
+- When a child's allergies are changed, their registration goes back to pending approval.
 - A child must be approved before ordering.
-- Cancellation before 8:30 AM: refunded as credit.
+- Extra portion: $0.75.
+- A cancellation before the cutoff is refunded as credit; one refund per order.
 - Exceptional closure: all orders for the day are cancelled and refunded as credit.
-- One refund per order.
 
 ### Project structure
 
@@ -122,6 +167,11 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 - `SmartLunch/Data`: EF Core context, seeders and migrations
 - `SmartLunch/Views`: Razor views
 - `SmartLunch/Areas/Identity`: Identity pages
+
+### Team
+
+- Doris — @IsadoraEaston: parent side, entities and data context
+- Xuefeng — @NexPathArchitect: administrator side, order and credit services
 
 ---
 
