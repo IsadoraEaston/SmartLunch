@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartLunch.Data;
 using SmartLunch.Models;
+using SmartLunch.Services;
 
 namespace SmartLunch.Controllers.Admin
 {
@@ -12,6 +13,15 @@ namespace SmartLunch.Controllers.Admin
     public class ChildApprovalsController : Controller
     {
         private readonly ApplicationDbContext _db;
+        private readonly ICreditService _credit;
+        private readonly IOrderService _orders;
+
+        public ChildApprovalsController(ApplicationDbContext db, ICreditService credit, IOrderService orders)
+        {
+            _db = db;
+            _credit = credit;
+            _orders = orders;
+        }
 
         public ChildApprovalsController(ApplicationDbContext db)
         {
@@ -66,10 +76,39 @@ namespace SmartLunch.Controllers.Admin
 
             child.Status = ChildStatus.Rejected;
             child.RejectionReason = reason.Length <= 200 ? reason : reason.Substring(0, 200);
+            // Rejet + remboursements dans une seule transaction : tout ou rien
+            await using var tx = await _db.Database.BeginTransactionAsync();
             await _db.SaveChangesAsync();
 
-            TempData["Success"] = $"L'inscription de {child.FirstName} {child.LastName} a été rejetée.";
-            return RedirectToAction(nameof(Index));
+            // Les commandes actives encore modifiables (même règle de 8 h 30 que le calendrier)
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            var orderIds = (await _db.Orders
+                    .Where(o => o.ChildId == child.Id && o.Status == OrderStatus.Active && o.Date >= today)
+                    .Select(o => new { o.Id, o.Date })
+                    .ToListAsync())
+                .Where(o => _orders.CanStillChange(o.Date))
+                .Select(o => o.Id)
+                .ToList();
+
+            // Chaque commande est annulée et remboursée en crédit au parent (un seul remboursement par commande)
+            var count = 0;
+            var total = 0m;
+            foreach (var orderId in orderIds)
+            {
+                var result = await _credit.RefundOrderAsync(
+                    orderId, CreditTransactionType.Refund, $"Inscription de {child.FirstName} rejetée");
+                if (result.Success)
+                {
+                    count++;
+                    total += result.CreditedAmount ?? 0m;
+                }
+            }
+
+            await tx.CommitAsync();
+
+            TempData["Success"] = count == 0
+                ? $"L'inscription de {child.FirstName} {child.LastName} a été rejetée."
+                : $"L'inscription de {child.FirstName} {child.LastName} a été rejetée. {count} commande(s) annulée(s) et {total:C} remboursés en crédit au parent."; return RedirectToAction(nameof(Index));
         }
     }
 }
