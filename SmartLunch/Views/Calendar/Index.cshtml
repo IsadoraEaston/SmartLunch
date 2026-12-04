@@ -9,6 +9,21 @@
 
 <h1>Calendrier des repas de @Model.ChildName</h1>
 
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (Model.ChildStatus != ChildStatus.Approved)
+{
+    <div class="alert alert-warning">
+        L'inscription de @Model.ChildName n'est pas encore approuvée : les commandes seront possibles après l'approbation de l'administration.
+    </div>
+}
+
 @* Choisir l'enfant (la page se recharge dès qu'on change) *@
 <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-center mb-3">
     <label for="childId" class="form-label mb-0">Enfant :</label>
@@ -58,37 +73,56 @@
                                     <p class="text-muted mb-0">@day.ClosedReason</p>
                                     break;
 
-                                default:
-                                    if (day.Type == CalendarDayType.Locked)
+                                                                default:
+                                    var open = day.Type == CalendarDayType.Open;
+                                    var d = day.Date.ToString("yyyyMMdd");
+                                    if (!open)
                                     {
                                         <p class="text-muted fst-italic mb-2">Période de commande terminée</p>
                                     }
 
-                                    foreach (var meal in day.Meals)
-                                    {
-                                        <div class="form-check mb-1">
-                                            <input class="form-check-input" type="radio"
-                                                   name="meal-@day.Date.ToString("yyyyMMdd")"
-                                                   id="meal-@day.Date.ToString("yyyyMMdd")-@meal.MealId"
-                                                   value="@meal.MealId"
-                                                   checked="@(day.OrderedMealId == meal.MealId)"
-                                                   disabled />
-                                            <label class="form-check-label" for="meal-@day.Date.ToString("yyyyMMdd")-@meal.MealId">
-                                                @meal.Name
-                                                @if (meal.IsPopular) { <span title="Repas populaire">😊</span> }
-                                                @if (meal.IsFavorite) { <span title="Repas favori">❤️</span> }
-                                                <span class="text-muted">· @meal.Price.ToString("C")</span>
-                                            </label>
-                                                @if (!string.IsNullOrWhiteSpace(meal.Description))
+                                    <form method="post" asp-action="Order">
+                                        <input type="hidden" name="childId" value="@Model.ChildId" />
+                                        <input type="hidden" name="date" value="@day.Date.ToString("yyyy-MM-dd")" />
+
+                                        <fieldset disabled="@(!open)">
+                                            @foreach (var meal in day.Meals)
                                             {
-                                                <div class="small text-muted">@meal.Description</div>
+                                                <div class="form-check mb-1">
+                                                    <input class="form-check-input" type="radio" name="mealId"
+                                                           id="meal-@d-@meal.MealId" value="@meal.MealId"
+                                                           checked="@(day.OrderedMealId == meal.MealId)" required />
+                                                    <label class="form-check-label" for="meal-@d-@meal.MealId">
+                                                        @meal.Name
+                                                        @if (meal.IsPopular) { <span title="Repas populaire">😊</span> }
+                                                        @if (meal.IsFavorite) { <span title="Repas favori">❤️</span> }
+                                                        <span class="text-muted text-nowrap">· @meal.Price.ToString("C")</span>
+                                                    </label>
+                                                    @if (!string.IsNullOrWhiteSpace(meal.Description))
+                                                    {
+                                                        <div class="small text-muted">@meal.Description</div>
+                                                    }
+                                                    @if (meal.AllergyWarnings.Any())
+                                                    {
+                                                        <div class="text-danger">⚠️ Contient : @string.Join(", ", meal.AllergyWarnings)</div>
+                                                    }
+                                                </div>
                                             }
-                                            @if (meal.AllergyWarnings.Any())
+
+                                            <div class="form-check mt-2">
+                                                <input class="form-check-input" type="checkbox" name="extraPortion" value="true"
+                                                       id="extra-@d" checked="@day.OrderedExtraPortion" />
+                                                <label class="form-check-label" for="extra-@d">
+                                                    Portion supplémentaire <span class="text-nowrap">(+ @Model.ExtraPortionFee.ToString("C"))</span>
+                                                </label>
+                                            </div>
+
+                                            @if (open && day.OrderId == null && Model.ChildStatus == ChildStatus.Approved)
                                             {
-                                                <div class="text-danger">⚠️ Contient : @string.Join(", ", meal.AllergyWarnings)</div>
+                                                <button type="submit" class="btn btn-sm btn-primary mt-2">Commander</button>
                                             }
-                                        </div>
-                                    }
+                                        </fieldset>
+                                    </form>
 
                                     if (day.OrderedTotal != null)
                                     {
