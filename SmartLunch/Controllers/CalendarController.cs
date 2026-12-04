@@ -118,6 +118,7 @@ namespace SmartLunch.Controllers
             {
                 ChildId = child.Id,
                 ChildName = child.FirstName,
+                ChildStatus = child.Status,
                 Children = children.Select(c => new SelectListItem
                 {
                     Value = c.Id.ToString(),
@@ -131,6 +132,79 @@ namespace SmartLunch.Controllers
             };
 
             return View(vm);
+        }
+        // POST: /Calendar/Order — commander un repas pour un jour (section 2.4)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Order(int childId, DateOnly date, int? mealId, bool extraPortion)
+        {
+            if (mealId == null)
+            {
+                TempData["Error"] = "Choisissez un repas avant de commander.";
+            }
+            else
+            {
+                // Toutes les règles sont dans l'OrderService : parent, enfant approuvé,
+                // 8 h 30, journée fermée, repas au menu, une seule commande, prix relu en base
+                var parentId = _userManager.GetUserId(User)!;
+                var result = await _orderService.PlaceOrderAsync(parentId, childId, date, mealId.Value, extraPortion);
+
+                if (result.Success)
+                {
+                    var message = $"Repas commandé pour le {date:dddd d MMMM} : {result.TotalPrice:C}.";
+                    if (result.CreditUsed > 0)
+                        message += $" Dont {result.CreditUsed:C} payés avec votre crédit.";
+                    TempData["Success"] = message;
+                }
+                else
+                {
+                    TempData["Error"] = result.Error;
+                }
+            }
+
+            // Retour au même enfant et au même mois
+            return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });
+        }
+
+        // POST: /Calendar/Change — modifier le repas ou la portion (section 2.5)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Change(int childId, DateOnly date, int orderId, int? mealId, bool extraPortion)
+        {
+            if (mealId == null)
+            {
+                TempData["Error"] = "Choisissez un repas avant de modifier la commande.";
+            }
+            else
+            {
+                // ChangeOrderAsync vérifie le parent, l'enfant approuvé, la règle de 8 h 30 et le menu
+                var parentId = _userManager.GetUserId(User)!;
+                var result = await _orderService.ChangeOrderAsync(parentId, orderId, mealId.Value, extraPortion);
+
+                if (result.Success)
+                    TempData["Success"] = $"Commande du {date:dddd d MMMM} modifiée : {result.TotalPrice:C}.";
+                else
+                    TempData["Error"] = result.Error;
+            }
+
+            return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });
+        }
+
+        // POST: /Calendar/Cancel — annuler une commande, remboursée en crédit (section 2.5)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int childId, DateOnly date, int orderId)
+        {
+            // CancelOrderAsync vérifie le parent et la règle de 8 h 30 ; un seul remboursement par commande
+            var parentId = _userManager.GetUserId(User)!;
+            var result = await _orderService.CancelOrderAsync(parentId, orderId);
+
+            if (result.Success)
+                TempData["Success"] = $"Commande du {date:dddd d MMMM} annulée : {result.CreditedAmount:C} ajoutés à votre crédit.";
+            else
+                TempData["Error"] = result.Error;
+
+            return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });
         }
 
         // Construit une case de jour (dans quel type tombe cette date ?)
@@ -147,6 +221,7 @@ namespace SmartLunch.Controllers
             // La commande déjà passée, s'il y en a une
             if (orders.TryGetValue(date, out var order))
             {
+                day.OrderId = order.Id;
                 day.OrderedMealId = order.MealId;
                 day.OrderedExtraPortion = order.HasExtraPortion;
                 day.OrderedTotal = order.TotalPrice;
