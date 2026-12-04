@@ -166,6 +166,47 @@ namespace SmartLunch.Controllers
             return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });
         }
 
+        // POST: /Calendar/Change — modifier le repas ou la portion (section 2.5)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Change(int childId, DateOnly date, int orderId, int? mealId, bool extraPortion)
+        {
+            if (mealId == null)
+            {
+                TempData["Error"] = "Choisissez un repas avant de modifier la commande.";
+            }
+            else
+            {
+                // ChangeOrderAsync vérifie le parent, l'enfant approuvé, la règle de 8 h 30 et le menu
+                var parentId = _userManager.GetUserId(User)!;
+                var result = await _orderService.ChangeOrderAsync(parentId, orderId, mealId.Value, extraPortion);
+
+                if (result.Success)
+                    TempData["Success"] = $"Commande du {date:dddd d MMMM} modifiée : {result.TotalPrice:C}.";
+                else
+                    TempData["Error"] = result.Error;
+            }
+
+            return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });
+        }
+
+        // POST: /Calendar/Cancel — annuler une commande, remboursée en crédit (section 2.5)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Cancel(int childId, DateOnly date, int orderId)
+        {
+            // CancelOrderAsync vérifie le parent et la règle de 8 h 30 ; un seul remboursement par commande
+            var parentId = _userManager.GetUserId(User)!;
+            var result = await _orderService.CancelOrderAsync(parentId, orderId);
+
+            if (result.Success)
+                TempData["Success"] = $"Commande du {date:dddd d MMMM} annulée : {result.CreditedAmount:C} ajoutés à votre crédit.";
+            else
+                TempData["Error"] = result.Error;
+
+            return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });
+        }
+
         // Construit une case de jour (dans quel type tombe cette date ?)
         private CalendarDayViewModel BuildDay(
             DateOnly date,

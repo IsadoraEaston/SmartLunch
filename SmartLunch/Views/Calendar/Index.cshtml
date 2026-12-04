@@ -121,6 +121,20 @@
                                             {
                                                 <button type="submit" class="btn btn-sm btn-primary mt-2">Commander</button>
                                             }
+
+                                            @if (open && day.OrderId != null)
+                                            {
+                                                <input type="hidden" name="orderId" value="@day.OrderId" />
+                                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                                    @if (Model.ChildStatus == ChildStatus.Approved)
+                                                    {
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary" asp-action="Change">Modifier</button>
+                                                    }
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" asp-action="Cancel" formnovalidate
+                                                            onclick="return confirm('Annuler cette commande ? Le montant sera remboursé en crédit.');">Annuler</button>
+                                                </div>
+                                            }
+
                                         </fieldset>
                                     </form>
 
