@@ -1,0 +1,95 @@
+﻿@model SmartLunch.Models.DailyOrdersViewModel
+
+@{
+    ViewData["Title"] = "Commandes du jour";
+}
+
+<h1>Commandes du jour</h1>
+
+@* Sélecteur de date : envoie ?date=AAAA-MM-JJ en GET *@
+<form method="get" action="/Admin/Orders" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+        <label class="form-label" for="date">Date</label>
+        <input class="form-control" type="date" name="date" id="date"
+               value="@Model.Date.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Afficher</button>
+    </div>
+</form>
+
+<h2 class="h4">@Model.Date.ToString("dddd d MMMM yyyy")</h2>
+
+@if (Model.IsClosed)
+{
+    <div class="alert alert-secondary">
+        Journée fermée. @Model.ClosedReason
+    </div>
+}
+
+@if (!Model.Orders.Any())
+{
+    <p class="text-muted">Aucune commande pour cette journée.</p>
+}
+else
+{
+    <p><strong>@Model.TotalOrders</strong> commande(s) active(s).</p>
+
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Classe</th>
+                <th>Repas commandé</th>
+                <th>Portion supplémentaire</th>
+                <th>Allergies</th>
+                <th>Préférences</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Orders)
+            {
+                <tr>
+                    <td>@row.LastName</td>
+                    <td>@row.FirstName</td>
+                    <td>@row.ClassNumber</td>
+                    <td>@row.MealName</td>
+                    <td>@(row.HasExtraPortion ? "Oui" : "Non")</td>
+                    <td>
+                        @if (string.IsNullOrEmpty(row.Allergies))
+                        {
+                            <span class="text-muted">Aucune</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">@row.Allergies</span>
+                        }
+                    </td>
+                    <td>@(string.IsNullOrWhiteSpace(row.FoodPreferences) ? "—" : row.FoodPreferences)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h2 class="h4 mt-4">Total par repas</h2>
+    <table class="table table-sm" style="max-width: 500px;">
+        <thead>
+            <tr>
+                <th>Repas</th>
+                <th>Commandes</th>
+                <th>Dont portions supplémentaires</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model.MealCounts)
+            {
+                <tr>
+                    <td>@m.MealName</td>
+                    <td>@m.Count</td>
+                    <td>@m.ExtraPortions</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

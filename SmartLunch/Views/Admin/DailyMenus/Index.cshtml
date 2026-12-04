@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Planification des menus";
+    var today = DateOnly.FromDateTime(DateTime.Now);
 }
 
 <h1>Planification des menus</h1>
@@ -9,6 +10,10 @@
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
 <p>
@@ -50,8 +55,21 @@
                         @string.Join(", ", menu.DailyMenuMeals.Select(dm => dm.Meal?.Name))
                     }
                 </td>
-                <td class="text-end">
+                <td class="text-end" style="min-width: 320px;">
                     <a class="btn btn-sm btn-outline-secondary" href="/Admin/DailyMenus/Edit/@menu.Id">Modifier</a>
+
+                    @if (!menu.IsClosed && menu.Date >= today)
+                    {
+                        @* Section 3.3 : fermeture exceptionnelle (raison obligatoire + confirmation) *@
+                        <form method="post" action="/Admin/DailyMenus/Close/@menu.Id"
+                              class="d-flex gap-1 mt-1"
+                              onsubmit="return confirm('Fermer cette journée ? Toutes les commandes seront annulées et remboursées en crédit.');">
+                            @Html.AntiForgeryToken()
+                            <input type="text" name="reason" class="form-control form-control-sm"
+                                   placeholder="Raison (ex. tempête de neige)" maxlength="200" required />
+                            <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Fermeture exceptionnelle</button>
+                        </form>
+                    }
                 </td>
             </tr>
         }
