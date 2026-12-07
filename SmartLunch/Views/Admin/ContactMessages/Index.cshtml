@@ -1,0 +1,81 @@
+@model List<SmartLunch.Models.ContactMessage>
+@using SmartLunch.Models
+
+@{
+    ViewData["Title"] = "Messages";
+    var unreadCount = Model.Count(m => !m.IsRead);
+}
+
+<h1>Messages des parents</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<p>
+    @if (unreadCount == 0)
+    {
+        <span class="text-muted">Aucun message non lu.</span>
+    }
+    else
+    {
+        <strong>@unreadCount message(s) non lu(s).</strong>
+    }
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Aucun message pour l'instant.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Parent</th>
+                <th>Enfant</th>
+                <th>Message</th>
+                <th>État</th>
+                <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr class="@(!m.IsRead ? "table-warning" : "")">
+                    <td>@m.SentAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        @m.Parent?.FirstName @m.Parent?.LastName
+                        <div class="small text-muted">@m.Parent?.Email</div>
+                    </td>
+                    <td>@m.Child?.FirstName @m.Child?.LastName</td>
+                    <td>@m.Message</td>
+                    <td>
+                        @if (m.IsRead)
+                        {
+                            <span class="badge bg-success">Lu</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Non lu</span>
+                        }
+                    </td>
+                    <td style="min-width: 160px;">
+                        @if (!m.IsRead)
+                        {
+                            <form asp-action="MarkRead" asp-route-id="@m.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Marquer comme lu</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
