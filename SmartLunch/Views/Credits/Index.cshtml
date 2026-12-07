@@ -1,0 +1,59 @@
+@model SmartLunch.Models.CreditViewModel
+
+@{
+    ViewData["Title"] = "Mes crédits";
+}
+
+<h1>Mes crédits</h1>
+
+@* Solde actuel *@
+<div class="card mb-4" style="max-width: 360px;">
+    <div class="card-header text-white fw-bold" style="background-color: #2c6488;">
+        SOLDE ACTUEL
+    </div>
+    <div class="card-body">
+        <p class="h3 mb-0">@Model.Balance.ToString("C")</p>
+    </div>
+</div>
+
+@* Historique des transactions *@
+<h2 class="h4">Historique des transactions</h2>
+
+@if (!Model.Transactions.Any())
+{
+    <p class="text-muted">Aucune transaction pour l'instant.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th class="text-end">Montant</th>
+                <th>Motif</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model.Transactions)
+            {
+                <tr>
+                    <td>@t.Date.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@TypeLabel(t.Type)</td>
+                    <td class="text-end @(t.Amount < 0 ? "text-danger" : "text-success")">@t.Amount.ToString("C")</td>
+                    <td>@t.Reason</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@functions {
+    private static string TypeLabel(CreditTransactionType type) => type switch
+    {
+        CreditTransactionType.Refund => "Remboursement (annulation)",
+        CreditTransactionType.ClosureRefund => "Remboursement (fermeture)",
+        CreditTransactionType.Usage => "Crédit utilisé",
+        _ => type.ToString()
+    };
+}
