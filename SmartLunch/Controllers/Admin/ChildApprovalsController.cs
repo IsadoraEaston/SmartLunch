@@ -23,11 +23,6 @@ namespace SmartLunch.Controllers.Admin
             _orders = orders;
         }
 
-        public ChildApprovalsController(ApplicationDbContext db)
-        {
-            _db = db;
-        }
-
         // GET: Admin/Inscriptions — les inscriptions en attente d'abord
         [HttpGet("")]
         public async Task<IActionResult> Index()
