@@ -49,17 +49,20 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 - Planification des menus (3 repas par journée ouverte)
 - Approbation des inscriptions d'enfants
 - Commandes du jour : liste des commandes actives et totaux par repas (lecture seule)
+- Fermeture exceptionnelle d'une journée, avec remboursement des commandes en crédit
+- Boîte de réception des messages des parents, avec statut « Lu / Non lu »
 
 **Parent**
 
 - Fiche des enfants, allergies et préférences alimentaires
-- Calendrier mensuel des repas
+- Calendrier mensuel des repas (repas populaire et favoris affichés)
+- Commande, modification et annulation jusqu'à 8 h 30 le jour même
+- Suivi du solde et historique des crédits
 - Formulaire de contact
 
-**En cours de développement**
+**Restant à compléter**
 
-- Fermeture exceptionnelle d'une journée, avec remboursement des commandes en crédit
-- Commande, modification et annulation côté parent, repas favoris
+- Bascule ajout / retrait des repas favoris (l'affichage du cœur est en place, l'action n'est pas reliée)
 
 ### Règles appliquées
 
@@ -133,17 +136,20 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 - Menu planning (3 meals per open day)
 - Child registration approval
 - Daily orders: active orders and totals per meal (read-only)
+- Exceptional day closure, with orders refunded as credit
+- Parent message inbox, with "Read / Unread" status
 
 **Parent**
 
 - Child profile, allergies and food preferences
-- Monthly meal calendar
+- Monthly meal calendar (popular and favorite meals shown)
+- Order, modification and cancellation until 8:30 AM on the meal day
+- Credit balance and transaction history
 - Contact form
 
-**In progress**
+**To be completed**
 
-- Exceptional day closure, with orders refunded as credit
-- Parent-side ordering, modification and cancellation, favorite meals
+- Add / remove favorite meals toggle (the heart display is in place, the action is not wired yet)
 
 ### Business rules
 
