@@ -1,6 +1,6 @@
 # Rapport de projet — SmartLunch
 
-Projet final du cours **420-DW4-AS** au Collège LaSalle. État au 30 nov. 2026.
+Projet final du cours **420-DW4-AS** au Collège LaSalle. État au 7 déc. 2026.
 
 ## 1. Contexte du projet
 
@@ -56,9 +56,11 @@ L'application suit le modèle **Modèle–Vue–Contrôleur**. Les règles méti
 
 - Fiche d'enfant : prénom, nom, classe, allergies, préférences alimentaires.
 - Demande d'inscription en attente d'approbation administrative ; rejet avec raison visible par le parent.
-- Calendrier mensuel : menus du mois, prix, allergènes de l'enfant signalés sur les repas.
+- Calendrier mensuel : menus du mois, prix, allergènes de l'enfant signalés sur les repas, repas populaire (badge) et repas favoris (cœur) affichés en lecture seule.
+- Commande depuis le calendrier : choix du repas, portion supplémentaire, prix total affiché ; modification et annulation avant la limite de 8 h 30, remboursement en crédit.
+- Suivi des crédits : solde du parent et historique des transactions (remboursements, remboursements de fermeture, utilisation).
 - Formulaire de contact avec historique « Lu / Non lu ».
-- En cours : commande depuis le calendrier, favoris, modification / annulation.
+- Restant à compléter : action d'ajout / retrait d'un repas aux favoris (2.3) ; l'affichage du cœur est en place, la bascule n'est pas reliée.
 
 ### Côté Administrateur
 
@@ -67,6 +69,7 @@ L'application suit le modèle **Modèle–Vue–Contrôleur**. Les règles méti
 - Inscriptions : approuver ou rejeter un enfant, raison obligatoire en cas de rejet.
 - Commandes du jour : tableau des commandes actives (enfant, classe, repas, portion supplémentaire, allergies et préférences), totaux par repas, lecture seule.
 - Fermeture exceptionnelle : annule les commandes du jour et crée un crédit pour chaque parent concerné.
+- Boîte de réception des messages : liste des demandes des parents, badge « Lu / Non lu », action pour marquer un message comme lu.
 
 ### Services partagés
 
@@ -75,7 +78,7 @@ L'application suit le modèle **Modèle–Vue–Contrôleur**. Les règles méti
 
 ## 6. Contraintes vérifiées côté serveur
 
-Vérifié dans le code, les services et la base. Les tests UI bout en bout sont prévus après la fusion de l'écran de commande (2.4).
+Vérifié dans le code, les services et la base. Les vérifications en lecture seule (accès par rôle, isolation parent, listes Admin) sont passées ; les tests UI bout en bout avec écriture en base (commande, modification, annulation, approbation, fermeture, marquage lu) sont prévus en phase de recette commune.
 
 | # | Contrainte | Mise en œuvre |
 |---|---|---|
@@ -111,14 +114,14 @@ Points non bloquants laissés pour la fin : regrouper les totaux par `MealId` pl
 
 ## 9. État d'avancement et suites
 
-**Fait et fusionné** : modèle de données et migrations ; enfants et Contact ; statut d'approbation et page Admin ; calendrier mensuel ; culture fr-CA ; gestion des repas et menus (3.1) ; commandes du jour (3.2) ; règles du service de commande et de crédit.
+**Fait et fusionné** : modèle de données et migrations ; enfants et Contact ; statut d'approbation et page Admin ; calendrier mensuel ; culture fr-CA ; gestion des repas et menus (3.1) ; commandes du jour (3.2) ; fermeture exceptionnelle avec remboursement (3.3) ; commande, modification et annulation côté parent (2.4 / 2.5) ; suivi des crédits et historique du parent ; boîte de réception Admin des messages ; règles des services de commande et de crédit.
 
-**En cours / avant la remise** :
+**Restant à compléter avant la remise** :
 
-- Écran de commande depuis le calendrier (2.4) ; modification / annulation par l'écran Parent (2.5) ; repas favoris (2.3).
-- Fermeture exceptionnelle, README et script de réinitialisation de la base de démo : en revue sur pull request.
-- Test bout en bout : commande parent → consultation Admin → fermeture → crédit, après fusion de la 2.4.
-- Données de démo réinitialisées avec le script SQL, puis recréées par le `DbSeeder`.
+- Bascule ajout / retrait des repas favoris (2.3) : l'affichage du cœur est en place, l'action POST et la case à cocher ne sont pas reliées.
+- Test bout en bout avec écriture : commande parent → consultation Admin → fermeture → crédit, puis recette des approbations et du marquage lu ; la base de démo est remise à zéro après les tests.
+- Captures d'écran finales (commande / modification / annulation, crédits, boîte de réception, approbations) pour le rapport.
+- Données de démonstration réinitialisées avec le script SQL, puis recréées par le `DbSeeder` ; répétition de la démonstration.
 
 ## 10. Conclusion
 
