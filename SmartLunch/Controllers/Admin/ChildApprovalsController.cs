@@ -75,7 +75,9 @@ namespace SmartLunch.Controllers.Admin
             await using var tx = await _db.Database.BeginTransactionAsync();
             await _db.SaveChangesAsync();
 
-            // Les commandes actives encore modifiables (même règle de 8 h 30 que le calendrier)
+            // Les commandes actives encore modifiables (même règle de 8 h 30 que le calendrier).
+            // Choix voulu : les commandes passées, ou d'aujourd'hui après 8 h 30, restent actives
+            // car le repas est déjà servi ou en préparation (même règle que l'annulation par le parent).
             var today = DateOnly.FromDateTime(DateTime.Now);
             var orderIds = (await _db.Orders
                     .Where(o => o.ChildId == child.Id && o.Status == OrderStatus.Active && o.Date >= today)
@@ -85,25 +87,30 @@ namespace SmartLunch.Controllers.Admin
                 .Select(o => o.Id)
                 .ToList();
 
-            // Chaque commande est annulée et remboursée en crédit au parent (un seul remboursement par commande)
+            // Chaque commande est annulée et remboursée en crédit au parent.
+            // Tout ou rien : si un seul remboursement échoue, on sort sans CommitAsync,
+            // et la transaction est annulée (rejet compris).
             var count = 0;
             var total = 0m;
             foreach (var orderId in orderIds)
             {
                 var result = await _credit.RefundOrderAsync(
                     orderId, CreditTransactionType.Refund, $"Inscription de {child.FirstName} rejetée");
-                if (result.Success)
+                if (!result.Success)
                 {
-                    count++;
-                    total += result.CreditedAmount ?? 0m;
+                    TempData["Error"] = $"Le rejet de {child.FirstName} a été annulé : {result.Error}";
+                    return RedirectToAction(nameof(Index));
                 }
+                count++;
+                total += result.CreditedAmount ?? 0m;
             }
 
             await tx.CommitAsync();
 
             TempData["Success"] = count == 0
                 ? $"L'inscription de {child.FirstName} {child.LastName} a été rejetée."
-                : $"L'inscription de {child.FirstName} {child.LastName} a été rejetée. {count} commande(s) annulée(s) et {total:C} remboursés en crédit au parent."; return RedirectToAction(nameof(Index));
+                : $"L'inscription de {child.FirstName} {child.LastName} a été rejetée. {count} commande(s) annulée(s) et {total:C} remboursés en crédit au parent.";
+            return RedirectToAction(nameof(Index));
         }
     }
 }
