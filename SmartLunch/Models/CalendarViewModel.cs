@@ -33,6 +33,7 @@ namespace SmartLunch.Models
         public List<CalendarMealViewModel> Meals { get; set; } = new();
 
         // La commande déjà passée pour ce jour (null s'il n'y en a pas)
+        public int? OrderId { get; set; } // la commande active de ce jour (pour Modifier / Annuler)
         public int? OrderedMealId { get; set; }
         public bool OrderedExtraPortion { get; set; }
         public decimal? OrderedTotal { get; set; }
@@ -43,6 +44,7 @@ namespace SmartLunch.Models
     {
         public int ChildId { get; set; }
         public string ChildName { get; set; } = string.Empty;
+        public ChildStatus ChildStatus { get; set; }   // un enfant non approuvé ne peut pas commander
         public List<SelectListItem> Children { get; set; } = new();   // ta Q1 : choisir l'enfant
 
         public int Year { get; set; }
