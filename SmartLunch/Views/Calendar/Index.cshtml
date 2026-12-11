@@ -99,7 +99,8 @@
                                                     <input class="form-check-input" type="radio" name="mealId"
                                                            id="meal-@d-@meal.MealId" value="@meal.MealId"
                                                            checked="@(day.OrderedMealId == meal.MealId)" required
-                                                           disabled="@(Model.ChildStatus != ChildStatus.Approved)" />                                                    <label class="form-check-label" for="meal-@d-@meal.MealId">
+                                                           disabled="@(Model.ChildStatus != ChildStatus.Approved)" />                                                    
+                                                    <label class="form-check-label" for="meal-@d-@meal.MealId">
                                                         @meal.Name
                                                         @if (meal.IsPopular) { <span title="Repas populaire">😊</span> }
                                                         <span class="text-muted text-nowrap">· @meal.Price.ToString("C")</span>
