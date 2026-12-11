@@ -1,6 +1,6 @@
 # Rapport de projet — SmartLunch
 
-Projet final du cours **420-DW4-AS** au Collège LaSalle. État au 7 déc. 2026.
+Projet final du cours **420-DW4-AS** au Collège LaSalle. État au 11 déc. 2026.
 
 ## 1. Contexte du projet
 
@@ -38,6 +38,7 @@ Projet à deux, réparti par côté pour éviter de modifier les mêmes fichiers
 | Base de données | SQL Server LocalDB |
 | Authentification | ASP.NET Core Identity, rôles `Parent` et `Administrator` |
 | Interface | Vues Razor, Bootstrap |
+| API externe | Aucune : application autonome, aucun appel HTTP/REST vers un service tiers |
 | Partage du code | Dépôt GitHub public, une branche par fonctionnalité, pull request relue avant fusion |
 
 Conventions : classes et propriétés en anglais ; textes affichés en français ; culture fr-CA pour les dates et les prix.
@@ -56,25 +57,71 @@ L'application suit le modèle **Modèle–Vue–Contrôleur**. Les règles méti
 
 - Fiche d'enfant : prénom, nom, classe, allergies, préférences alimentaires.
 - Demande d'inscription en attente d'approbation administrative ; rejet avec raison visible par le parent.
-- Calendrier mensuel : menus du mois, prix, allergènes de l'enfant signalés sur les repas, repas populaire (badge) et repas favoris (cœur) affichés en lecture seule.
-- Commande depuis le calendrier : choix du repas, portion supplémentaire, prix total affiché ; modification et annulation avant la limite de 8 h 30, remboursement en crédit.
+- Calendrier mensuel : menus du mois, prix, allergènes de l'enfant signalés sur les repas, repas populaire (badge) ; les repas favoris s'ajoutent et se retirent en cliquant sur le cœur.
+
+![Calendrier des repas d'un enfant : sélecteur d'enfant, mois en cours, légende (repas populaire, favori, allergène, portion supplémentaire) et repas proposés par journée.](./screenshots/parent-calendar.png)
+- Commande depuis le calendrier : choix du repas, portion supplémentaire, prix total affiché ; modification et annulation avant la limite de 8 h 30. Lors d'une modification, l'ancienne commande est remboursée en crédit puis ce crédit paie la nouvelle ; le message de confirmation affiche le montant remboursé et le montant payé avec le crédit.
 - Suivi des crédits : solde du parent et historique des transactions (remboursements, remboursements de fermeture, utilisation).
 - Formulaire de contact avec historique « Lu / Non lu ».
-- Restant à compléter : action d'ajout / retrait d'un repas aux favoris (2.3) ; l'affichage du cœur est en place, la bascule n'est pas reliée.
 
 ### Côté Administrateur
 
 - Catalogue des repas : nom, description, prix, végétarien, actif / inactif, allergènes.
+
+![Gestion des repas : liste des repas avec nom, description, prix, indication végétarien, allergènes et état actif ; actions Modifier / Supprimer.](./screenshots/admin-meals.png)
+
 - Planification des menus : un jour ouvert propose exactement 3 repas ; les journées fermées (pédagogiques ou exceptionnelles) n'ont pas de repas.
-- Inscriptions : approuver ou rejeter un enfant, raison obligatoire en cas de rejet.
+
+![Planification des menus : liste des journées avec état Ouverte / Fermée et repas prévus par journée, action Modifier.](./screenshots/admin-menus.png)
+
+- Inscriptions : approuver ou rejeter un enfant, raison obligatoire en cas de rejet. En cas de rejet, les commandes actives encore modifiables de l'enfant sont annulées et remboursées en crédit au parent dans la même transaction ; les repas déjà servis ou en préparation restent actifs. Si un remboursement échoue, toute la transaction (rejet compris) est annulée.
+
 - Commandes du jour : tableau des commandes actives (enfant, classe, repas, portion supplémentaire, allergies et préférences), totaux par repas, lecture seule.
+
+![Commandes du jour : sélection d'une date, tableau des commandes actives (nom, prénom, classe, repas, portion supplémentaire, allergies, préférences) et total par repas.](./screenshots/admin-orders-2026-12-03.png)
+
 - Fermeture exceptionnelle : annule les commandes du jour et crée un crédit pour chaque parent concerné.
+
+![Fermeture exceptionnelle : journée marquée Fermée avec sa raison, et action de fermeture sur une journée ouverte.](./screenshots/admin-closure-dec2.png)
+
 - Boîte de réception des messages : liste des demandes des parents, badge « Lu / Non lu », action pour marquer un message comme lu.
+
+![Messages des parents : date, parent, enfant, message et état Lu / Non lu ; action Marquer comme lu.](./screenshots/admin-messages.png)
+
+### Parcours d'utilisation
+
+**Côté Parent**
+
+1. Se connecter avec le compte Parent.
+2. Inscrire un enfant (nom, classe, allergies, préférences alimentaires) ; la demande reste en attente d'approbation administrative.
+3. Depuis le calendrier mensuel, choisir l'enfant ; consulter les menus du mois, les allergènes de l'enfant et les repas favoris.
+4. Commander un repas pour un jour ouvert, avec ou sans portion supplémentaire ; le total est affiché avant confirmation.
+5. Modifier ou annuler avant 08 h 30 le jour même ; l'annulation, ou l'ancienne commande lors d'une modification, est remboursée en crédit.
+6. Suivre le solde et l'historique des crédits ; envoyer un message à l'administration via la page Contact.
+
+**Côté Administrateur**
+
+1. Se connecter avec le compte Administrateur.
+2. Approuver ou rejeter les inscriptions en attente ; la raison est obligatoire en cas de rejet.
+3. Gérer le catalogue des repas : ajouter, modifier, activer ou inactiver un repas.
+4. Planifier les menus : associer exactement trois repas à chaque journée ouverte ; marquer les journées fermées.
+5. Consulter les commandes du jour et les totaux par repas pour la cuisine (lecture seule).
+6. Fermer exceptionnellement une journée : les commandes actives sont annulées et remboursées en crédit aux parents concernés.
+7. Lire les messages des parents dans la boîte de réception.
 
 ### Services partagés
 
-- `OrderService` : vérification de l'enfant approuvé, de la journée ouverte et du repas actif, règle de 8 h 30, une seule commande active par jour et par enfant ; prix recalculés côté serveur.
-- `CreditService` : remboursement d'annulation et remboursement de fermeture, solde du parent, un seul remboursement par commande.
+Les règles métier vivent dans les services, pas dans les vues : le formulaire n'envoie que des identifiants, le serveur relit toutes les valeurs en base.
+
+- `OrderService` (logique de commande, côté serveur) :
+  - `PlaceOrderAsync` : vérifie que l'enfant appartient au parent, est approuvé par l'administration, que la journée est ouverte et que le repas est actif et présent au menu ; refuse une deuxième commande active pour le même enfant le même jour ; relit le prix du repas en base et le copie dans la commande (`UnitPrice`, `ExtraFee`, `TotalPrice`), puis déduit le crédit disponible.
+  - `ChangeOrderAsync` : rembourse l'ancienne commande puis crée la nouvelle, le tout dans une même transaction ; refuse si la journée est passée, après 08 h 30 le jour même, ou si l'enfant est revenu en attente d'approbation ; le montant remboursé et le montant payé avec le crédit sont renvoyés à l'écran de confirmation.
+  - `CancelOrderAsync` : annule une commande active, avec le même délai que la modification.
+  - `CanStillChange(DateOnly)` : règle de coupure partagée avec le calendrier ; les jours futurs sont libres, le jour même est bloqué après 08 h 30, une journée passée est fermée.
+- `CreditService` (crédits et remboursements) :
+  - `RefundOrderAsync` : rembourse une commande annulée ; refuse une deuxième fois si la commande est déjà remboursée ou non active ; le montant est relu depuis `Order.TotalPrice`, jamais envoyé par le formulaire.
+  - `CloseDayAsync` : dans une transaction, annule toutes les commandes actives d'une journée, crédite chaque parent concerné et ferme la journée (plus aucune commande possible ce jour-là).
+  - `UseCreditAsync` : déduit le crédit disponible pour une commande (transaction `Usage`, montant négatif) ; `GetBalanceAsync` et `GetTransactionsAsync` fournissent le solde actuel et l'historique, les plus récentes d'abord.
 
 ## 6. Contraintes vérifiées côté serveur
 
@@ -114,13 +161,13 @@ Points non bloquants laissés pour la fin : regrouper les totaux par `MealId` pl
 
 ## 9. État d'avancement et suites
 
-**Fait et fusionné** : modèle de données et migrations ; enfants et Contact ; statut d'approbation et page Admin ; calendrier mensuel ; culture fr-CA ; gestion des repas et menus (3.1) ; commandes du jour (3.2) ; fermeture exceptionnelle avec remboursement (3.3) ; commande, modification et annulation côté parent (2.4 / 2.5) ; suivi des crédits et historique du parent ; boîte de réception Admin des messages ; règles des services de commande et de crédit.
+**Fait et fusionné** : modèle de données et migrations ; enfants et Contact ; statut d'approbation et page Admin ; calendrier mensuel ; culture fr-CA ; gestion des repas et menus (3.1) ; commandes du jour (3.2) ; fermeture exceptionnelle avec remboursement (3.3) ; commande, modification et annulation côté parent (2.4 / 2.5) ; suivi des crédits et historique du parent ; boîte de réception Admin des messages ; règles des services de commande et de crédit ; rejet d'inscription avec remboursement des commandes encore modifiables (#23).
 
 **Restant à compléter avant la remise** :
 
-- Bascule ajout / retrait des repas favoris (2.3) : l'affichage du cœur est en place, l'action POST et la case à cocher ne sont pas reliées.
+- Repas favoris (2.3) : ajout / retrait relié au serveur, relu et testé localement sur la branche PR #25 ; en attente de fusion dans `main`.
 - Test bout en bout avec écriture : commande parent → consultation Admin → fermeture → crédit, puis recette des approbations et du marquage lu ; la base de démo est remise à zéro après les tests.
-- Captures d'écran finales (commande / modification / annulation, crédits, boîte de réception, approbations) pour le rapport.
+- Captures d'écran : déjà insérées (catalogue repas, planification des menus, commandes du jour, fermeture exceptionnelle, boîte de réception, calendrier parent). Restent à capturer : commande / modification / annulation côté parent, page crédits (solde + historique), approbation des inscriptions.
 - Données de démonstration réinitialisées avec le script SQL, puis recréées par le `DbSeeder` ; répétition de la démonstration.
 
 ## 10. Conclusion
