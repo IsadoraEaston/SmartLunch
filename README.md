@@ -47,7 +47,7 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 
 - Gestion des repas (prix, allergènes, actif/inactif)
 - Planification des menus (3 repas par journée ouverte)
-- Approbation des inscriptions d'enfants
+- Approbation ou rejet des inscriptions d'enfants ; en cas de rejet, les commandes encore modifiables sont annulées et remboursées en crédit au parent
 - Commandes du jour : liste des commandes actives et totaux par repas (lecture seule)
 - Fermeture exceptionnelle d'une journée, avec remboursement des commandes en crédit
 - Boîte de réception des messages des parents, avec statut « Lu / Non lu »
@@ -55,14 +55,10 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 **Parent**
 
 - Fiche des enfants, allergies et préférences alimentaires
-- Calendrier mensuel des repas (repas populaire et favoris affichés)
+- Calendrier mensuel des repas (repas populaire, favoris ajoutés / retirés en un clic)
 - Commande, modification et annulation jusqu'à 8 h 30 le jour même
 - Suivi du solde et historique des crédits
 - Formulaire de contact
-
-**Restant à compléter**
-
-- Bascule ajout / retrait des repas favoris (l'affichage du cœur est en place, l'action n'est pas reliée)
 
 ### Règles appliquées
 
@@ -134,7 +130,7 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 
 - Meal management (price, allergens, active/inactive)
 - Menu planning (3 meals per open day)
-- Child registration approval
+- Approve or reject child registrations; on rejection, still-editable orders are cancelled and refunded as credit to the parent
 - Daily orders: active orders and totals per meal (read-only)
 - Exceptional day closure, with orders refunded as credit
 - Parent message inbox, with "Read / Unread" status
@@ -142,14 +138,10 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 **Parent**
 
 - Child profile, allergies and food preferences
-- Monthly meal calendar (popular and favorite meals shown)
+- Monthly meal calendar (popular meals, favorites added / removed with one click)
 - Order, modification and cancellation until 8:30 AM on the meal day
 - Credit balance and transaction history
 - Contact form
-
-**To be completed**
-
-- Add / remove favorite meals toggle (the heart display is in place, the action is not wired yet)
 
 ### Business rules
 
