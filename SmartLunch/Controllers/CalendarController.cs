@@ -182,9 +182,19 @@ namespace SmartLunch.Controllers
                 var result = await _orderService.ChangeOrderAsync(parentId, orderId, mealId.Value, extraPortion);
 
                 if (result.Success)
-                    TempData["Success"] = $"Commande du {date:dddd d MMMM} modifiée : {result.TotalPrice:C}.";
+                {
+                    // L'ancienne commande est remboursée en crédit, puis ce crédit paie la nouvelle
+                    var message = $"Commande du {date:dddd d MMMM} modifiée : {result.TotalPrice:C}.";
+                    if (result.CreditedAmount > 0)
+                        message += $" Ancienne commande remboursée en crédit : {result.CreditedAmount:C}.";
+                    if (result.CreditUsed > 0)
+                        message += $" Dont {result.CreditUsed:C} payés avec votre crédit.";
+                    TempData["Success"] = message;
+                }
                 else
+                {
                     TempData["Error"] = result.Error;
+                }
             }
 
             return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });

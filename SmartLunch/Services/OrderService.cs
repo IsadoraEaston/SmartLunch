@@ -97,7 +97,8 @@ namespace SmartLunch.Services
             var creditUsed = await _credit.UseCreditAsync(parentId, newOrder.Id, newOrder.TotalPrice);
             await tx.CommitAsync();
 
-            return OrderResult.Ok(orderId: newOrder.Id, totalPrice: newOrder.TotalPrice, creditUsed: creditUsed);
+            return OrderResult.Ok(orderId: newOrder.Id, totalPrice: newOrder.TotalPrice,
+                                  creditUsed: creditUsed, creditedAmount: refund.CreditedAmount);
         }
 
         public async Task<OrderResult> CancelOrderAsync(string parentId, int orderId)

@@ -98,8 +98,8 @@
                                                 <div class="form-check mb-1">
                                                     <input class="form-check-input" type="radio" name="mealId"
                                                            id="meal-@d-@meal.MealId" value="@meal.MealId"
-                                                           checked="@(day.OrderedMealId == meal.MealId)" required />
-                                                    <label class="form-check-label" for="meal-@d-@meal.MealId">
+                                                           checked="@(day.OrderedMealId == meal.MealId)" required
+                                                           disabled="@(Model.ChildStatus != ChildStatus.Approved)" />                                                    <label class="form-check-label" for="meal-@d-@meal.MealId">
                                                         @meal.Name
                                                         @if (meal.IsPopular) { <span title="Repas populaire">😊</span> }
                                                         <span class="text-muted text-nowrap">· @meal.Price.ToString("C")</span>
@@ -123,7 +123,8 @@
 
                                             <div class="form-check mt-2">
                                                 <input class="form-check-input" type="checkbox" name="extraPortion" value="true"
-                                                       id="extra-@d" checked="@day.OrderedExtraPortion" />
+                                                       id="extra-@d" checked="@day.OrderedExtraPortion"
+                                                       disabled="@(Model.ChildStatus != ChildStatus.Approved)" />
                                                 <label class="form-check-label" for="extra-@d">
                                                     Portion supplémentaire <span class="text-nowrap">(+ @Model.ExtraPortionFee.ToString("C"))</span>
                                                 </label>
