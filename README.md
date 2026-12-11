@@ -60,10 +60,6 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 - Suivi du solde et historique des crédits
 - Formulaire de contact
 
-**En attente de fusion**
-
-- Repas favoris : ajout / retrait relié au serveur (PR #25, relu et testé localement)
-
 ### Règles appliquées
 
 - Délai : les jours futurs sont libres ; le jour même, la commande, la modification et l'annulation sont possibles jusqu'à 8 h 30 ; une journée passée est fermée à toute opération.
@@ -146,10 +142,6 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 - Order, modification and cancellation until 8:30 AM on the meal day
 - Credit balance and transaction history
 - Contact form
-
-**Pending merge**
-
-- Favorite meals: server-side add / remove toggle (PR #25, reviewed and tested locally)
 
 ### Business rules
 

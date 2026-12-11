@@ -161,11 +161,10 @@ Points non bloquants laissés pour la fin : regrouper les totaux par `MealId` pl
 
 ## 9. État d'avancement et suites
 
-**Fait et fusionné** : modèle de données et migrations ; enfants et Contact ; statut d'approbation et page Admin ; calendrier mensuel ; culture fr-CA ; gestion des repas et menus (3.1) ; commandes du jour (3.2) ; fermeture exceptionnelle avec remboursement (3.3) ; commande, modification et annulation côté parent (2.4 / 2.5) ; suivi des crédits et historique du parent ; boîte de réception Admin des messages ; règles des services de commande et de crédit ; rejet d'inscription avec remboursement des commandes encore modifiables (#23).
+**Fait et fusionné** : modèle de données et migrations ; enfants et Contact ; statut d'approbation et page Admin ; calendrier mensuel ; culture fr-CA ; gestion des repas et menus (3.1) ; commandes du jour (3.2) ; fermeture exceptionnelle avec remboursement (3.3) ; commande, modification et annulation côté parent (2.4 / 2.5) ; suivi des crédits et historique du parent ; boîte de réception Admin des messages ; règles des services de commande et de crédit ; rejet d'inscription avec remboursement des commandes encore modifiables (#23) ; repas favoris ajoutés / retirés depuis le calendrier (2.3, #25).
 
 **Restant à compléter avant la remise** :
 
-- Repas favoris (2.3) : ajout / retrait relié au serveur, relu et testé localement sur la branche PR #25 ; en attente de fusion dans `main`.
 - Test bout en bout avec écriture : commande parent → consultation Admin → fermeture → crédit, puis recette des approbations et du marquage lu ; la base de démo est remise à zéro après les tests.
 - Captures d'écran : déjà insérées (catalogue repas, planification des menus, commandes du jour, fermeture exceptionnelle, boîte de réception, calendrier parent). Restent à capturer : commande / modification / annulation côté parent, page crédits (solde + historique), approbation des inscriptions.
 - Données de démonstration réinitialisées avec le script SQL, puis recréées par le `DbSeeder` ; répétition de la démonstration.
