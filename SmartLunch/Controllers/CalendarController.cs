@@ -182,9 +182,19 @@ namespace SmartLunch.Controllers
                 var result = await _orderService.ChangeOrderAsync(parentId, orderId, mealId.Value, extraPortion);
 
                 if (result.Success)
-                    TempData["Success"] = $"Commande du {date:dddd d MMMM} modifiée : {result.TotalPrice:C}.";
+                {
+                    // L'ancienne commande est remboursée en crédit, puis ce crédit paie la nouvelle
+                    var message = $"Commande du {date:dddd d MMMM} modifiée : {result.TotalPrice:C}.";
+                    if (result.CreditedAmount > 0)
+                        message += $" Ancienne commande remboursée en crédit : {result.CreditedAmount:C}.";
+                    if (result.CreditUsed > 0)
+                        message += $" Dont {result.CreditUsed:C} payés avec votre crédit.";
+                    TempData["Success"] = message;
+                }
                 else
+                {
                     TempData["Error"] = result.Error;
+                }
             }
 
             return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });
@@ -205,6 +215,45 @@ namespace SmartLunch.Controllers
                 TempData["Error"] = result.Error;
 
             return RedirectToAction(nameof(Index), new { childId, year = date.Year, month = date.Month });
+        }
+
+        // POST: /Calendar/ToggleFavorite — ajouter ou retirer un repas des favoris (section 2.3)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleFavorite(int childId, int mealId, int year, int month)
+        {
+            // L'enfant doit appartenir au parent connecté
+            var parentId = _userManager.GetUserId(User)!;
+            var child = await _context.Children
+                .FirstOrDefaultAsync(c => c.Id == childId && c.ParentId == parentId);
+            if (child == null) return NotFound();
+
+            var meal = await _context.Meals.FirstOrDefaultAsync(m => m.Id == mealId);
+            if (meal == null) return NotFound();
+
+            // Clé composée (ChildId, MealId) : déjà favori → on retire, sinon on ajoute
+            var favorite = await _context.FavoriteMeals.FindAsync(childId, mealId);
+            if (favorite == null)
+            {
+                _context.FavoriteMeals.Add(new FavoriteMeal { ChildId = childId, MealId = mealId });
+                TempData["Success"] = $"« {meal.Name} » ajouté aux favoris de {child.FirstName}.";
+            }
+            else
+            {
+                _context.FavoriteMeals.Remove(favorite);
+                TempData["Success"] = $"« {meal.Name} » retiré des favoris de {child.FirstName}.";
+            }
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Double clic : le favori existe déjà, rien à faire
+            }
+
+            return RedirectToAction(nameof(Index), new { childId, year, month });
         }
 
         // Construit une case de jour (dans quel type tombe cette date ?)

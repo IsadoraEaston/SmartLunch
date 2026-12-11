@@ -44,9 +44,16 @@
        asp-route-year="@next.Year" asp-route-month="@next.Month">Mois suivant →</a>
 </div>
 
+@* Formulaire des favoris : chaque cœur l'envoie avec son propre mealId *@
+<form id="fav-form" method="post" asp-action="ToggleFavorite">
+    <input type="hidden" name="childId" value="@Model.ChildId" />
+    <input type="hidden" name="year" value="@Model.Year" />
+    <input type="hidden" name="month" value="@Model.Month" />
+</form>
+
 @* Légende *@
 <p class="small text-muted">
-    😊 Repas populaire · ❤️ Repas favori · ⚠️ Contient un allergène de l'enfant ·
+    😊 Repas populaire · ❤️ Repas favori (cliquez sur 🤍 pour l'ajouter) · ⚠️ Contient un allergène de l'enfant ·
     Portion supplémentaire : + @Model.ExtraPortionFee.ToString("C")
 </p>
 
@@ -73,7 +80,7 @@
                                     <p class="text-muted mb-0">@day.ClosedReason</p>
                                     break;
 
-                                                                default:
+                                    default:
                                     var open = day.Type == CalendarDayType.Open;
                                     var d = day.Date.ToString("yyyyMMdd");
                                     if (!open)
@@ -91,13 +98,19 @@
                                                 <div class="form-check mb-1">
                                                     <input class="form-check-input" type="radio" name="mealId"
                                                            id="meal-@d-@meal.MealId" value="@meal.MealId"
-                                                           checked="@(day.OrderedMealId == meal.MealId)" required />
+                                                           checked="@(day.OrderedMealId == meal.MealId)" required
+                                                           disabled="@(Model.ChildStatus != ChildStatus.Approved)" />                                                    
                                                     <label class="form-check-label" for="meal-@d-@meal.MealId">
                                                         @meal.Name
                                                         @if (meal.IsPopular) { <span title="Repas populaire">😊</span> }
-                                                        @if (meal.IsFavorite) { <span title="Repas favori">❤️</span> }
                                                         <span class="text-muted text-nowrap">· @meal.Price.ToString("C")</span>
                                                     </label>
+                                                    <button type="submit" form="fav-form" formnovalidate
+                                                            name="mealId" value="@meal.MealId"
+                                                            class="btn btn-link p-0 border-0 align-baseline text-decoration-none"
+                                                            title="@(meal.IsFavorite ? "Retirer des favoris" : "Ajouter aux favoris")">
+                                                        @(meal.IsFavorite ? "❤️" : "🤍")
+                                                    </button>
                                                     @if (!string.IsNullOrWhiteSpace(meal.Description))
                                                     {
                                                         <div class="small text-muted">@meal.Description</div>
@@ -111,7 +124,8 @@
 
                                             <div class="form-check mt-2">
                                                 <input class="form-check-input" type="checkbox" name="extraPortion" value="true"
-                                                       id="extra-@d" checked="@day.OrderedExtraPortion" />
+                                                       id="extra-@d" checked="@day.OrderedExtraPortion"
+                                                       disabled="@(Model.ChildStatus != ChildStatus.Approved)" />
                                                 <label class="form-check-label" for="extra-@d">
                                                     Portion supplémentaire <span class="text-nowrap">(+ @Model.ExtraPortionFee.ToString("C"))</span>
                                                 </label>
