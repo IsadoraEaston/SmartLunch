@@ -29,9 +29,11 @@ Projet de session du cours 420-DW4-AS au Collège LaSalle. Réalisé en ASP.NET 
 2. Appliquer les migrations : `dotnet ef database update --project SmartLunch`.
 3. Lancer l'application : `dotnet run --project SmartLunch --launch-profile http`.
 
-Adresse par défaut : <http://localhost:5065>
+Adresse : <https://localhost:7129> (Visual Studio) ou <http://localhost:5065> (ligne de commande)
 
 Les rôles, les comptes de test et les données de démonstration (allergies, repas, menus) sont créés automatiquement au démarrage en environnement de développement. Les menus de démonstration couvrent les jours de semaine du 16 novembre au 18 décembre 2026 ; deux journées pédagogiques y sont fermées (20 novembre et 4 décembre).
+
+Pour remettre la base de démonstration à zéro, exécuter `scripts/reset-demo.sql`, puis relancer l'application une fois. Les enfants de démo sont à réinscrire et à approuver.
 
 ### Comptes de test
 
@@ -83,9 +85,16 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 - `SmartLunch/Views` : vues Razor
 - `SmartLunch/Areas/Identity` : pages Identity
 
+### Documentation
+
+- [Rapport](docs/rapport.md)
+- [Diagramme de la base de données](docs/er-diagram.md)
+- [Architecture](docs/architecture.md)
+- [Flux commande et crédit](docs/order-credit-flow.md)
+  
 ### Équipe
 
-- Doris — @IsadoraEaston : côté Parent, entités et contexte de données
+- Isabelle — @IsadoraEaston : côté Parent, entités et contexte de données
 - Xuefeng — @NexPathArchitect : côté Administrateur, services de commande et de crédit
 
 ---
@@ -112,9 +121,11 @@ Les rôles, les comptes de test et les données de démonstration (allergies, re
 2. Apply the migrations: `dotnet ef database update --project SmartLunch`.
 3. Run the application: `dotnet run --project SmartLunch --launch-profile http`.
 
-Default address: <http://localhost:5065>
+Address: <https://localhost:7129> (Visual Studio) or <http://localhost:5065> (command line)
 
 Roles, test accounts and demo data (allergies, meals, menus) are created automatically on startup in development. The demo menus cover weekdays from November 16 to December 18, 2026; two professional development days are closed (November 20 and December 4).
+
+To reset the demo database, run `scripts/reset-demo.sql`, then start the application once. Demo children must be registered and approved again.
 
 ### Test accounts
 
@@ -166,9 +177,16 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 - `SmartLunch/Views`: Razor views
 - `SmartLunch/Areas/Identity`: Identity pages
 
+### Documentation
+
+- [Report (French)](docs/rapport.md)
+- [Database diagram](docs/er-diagram.md)
+- [Architecture](docs/architecture.md)
+- [Order and credit flow](docs/order-credit-flow.md)
+  
 ### Team
 
-- Doris — @IsadoraEaston: parent side, entities and data context
+- Isabelle — @IsadoraEaston: parent side, entities and data context
 - Xuefeng — @NexPathArchitect: administrator side, order and credit services
 
 ---
