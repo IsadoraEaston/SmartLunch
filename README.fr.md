@@ -1,8 +1,6 @@
-# SmartLunch — Documentation (Français)
+# SmartLunch — Application de commande de repas scolaire
 
-[Français](README.fr.md) · [English](README.en.md)
-
-**SmartLunch** is a school lunch ordering web application. Parents register their children and order from a monthly calendar; the administrator manages meals and menus, reviews registrations, follows the day's orders, and closes exceptional days with refunds.
+[English](README.md) · [Français](README.fr.md)
 
 **SmartLunch** est une application web de commande de repas scolaire. Les parents inscrivent leurs enfants et commandent à partir d'un calendrier mensuel ; l'administrateur gère les repas et les menus, approuve les inscriptions, suit les commandes du jour et ferme les journées exceptionnelles avec remboursement.
 
