@@ -1,31 +1,50 @@
-# SmartLunch — School lunch ordering application
+<div align="center">
+
+# SmartLunch
+
+**School lunch ordering for parents and cafeteria staff.**
+Children, allergies, monthly menus, approvals, daily orders and refunds in one ASP.NET Core MVC application.
+
+![.NET](https://img.shields.io/badge/.NET-9-512BD4?logo=dotnet&logoColor=white)
+![ASP.NET MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-8B511F?logo=dotnet&logoColor=white)
+![EF Core](https://img.shields.io/badge/EF%20Core-9.0-512BD4)
+![Identity](https://img.shields.io/badge/ASP.NET%20Identity-Auth-5C2D91)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-LocalDB-CC2927?logo=sqlserver&logoColor=white)
 
 [English](README.md) · [Français](README.fr.md)
 
-**SmartLunch** is a school lunch ordering web application. Parents register their children and order from a monthly calendar; the administrator manages meals and menus, reviews registrations, follows the day's orders, and closes exceptional days with refunds.
+</div>
 
-Session project for course **420-DW4-AS** at Collège LaSalle. Built with ASP.NET Core MVC (.NET 9), Entity Framework Core 9, ASP.NET Identity and SQL Server LocalDB.
+---
 
-**Team:** Isabelle — @IsadoraEaston · Xuefeng — @NexPathArchitect
+## The problem
 
-## What the app does
+Coordinating school lunches is messy: parents juggle children, allergies and a monthly menu, while the cafeteria admin has to approve registrations, plan meals, follow the day's orders and handle exceptional closures with refunds. Spreadsheets and phone calls don't track who ordered what, who holds a credit, or what happens after a cancellation.
 
-**Parent side**
+## The solution
 
-1. The parent adds a child (allergies, food preferences).
-2. The administrator approves or rejects the registration.
-3. Once approved, the parent browses the calendar, can favorite meals, and orders a meal.
-4. Ordering, modification and cancellation are allowed until 8:30 AM on the meal day.
-5. A cancellation before the cutoff refunds the meal as credit to the parent's balance.
-6. The parent can send a message through the contact form.
+SmartLunch brings both sides into the same application, with the order and credit rules enforced server-side.
 
-**Administrator side**
+| | Feature | Detail |
+|---|---|---|
+| 👨‍👩‍👧 | **Parent account** | Register a child (allergies, food preferences), favorite meals, and order from the monthly calendar. |
+| ✅ | **Approval workflow** | Admin approves or rejects registrations; a rejection cancels and refunds still-editable orders. |
+| 📅 | **Monthly menu** | Three meals per open day; closed days are marked; one active order per child per day. |
+| ⏰ | **8:30 AM cutoff** | Order, modify or cancel until 8:30 on the meal day; past days are closed to any operation. |
+| 💳 | **Credit refunds** | A cancellation before the cutoff refunds the meal as credit; one refund per order. |
+| 🍽️ | **Meals & menus** | Admin manages meals (price, allergens, active/inactive) and plans the daily menu. |
+| 📋 | **Daily orders** | Read-only order list with totals per meal; contact messages inbox, mark as read. |
+| 🔒 | **Secure by design** | Prices and credits are calculated server-side; a parent sees only their own children; Identity roles separate parent and admin. |
 
-1. Manages meals (price, allergens, active/inactive) and plans the menus (3 meals per open day).
-2. Approves or rejects registrations; a rejection cancels and refunds still-editable orders.
-3. Reviews the day's orders (read-only, totals per meal).
-4. Closes an exceptional day: all orders are cancelled and refunded as credit.
-5. Reads and marks parent messages as read.
+## Preview
+
+| Parent calendar | Admin — Meals | Admin — Menus |
+|---|---|---|
+| ![Parent calendar](docs/screenshots/parent-calendar.png) | ![Admin meals](docs/screenshots/admin-meals.png) | ![Admin menus](docs/screenshots/admin-menus.png) |
+
+| Admin — Daily orders | Admin — Messages | Admin — Day closure |
+|---|---|---|
+| ![Admin orders](docs/screenshots/admin-orders-2026-12-03.png) | ![Admin messages](docs/screenshots/admin-messages.png) | ![Admin closure](docs/screenshots/admin-closure-dec2.png) |
 
 ## Who it is for
 
@@ -44,7 +63,7 @@ Admin  : registration request → approve / reject
         → day closure: cancel and refund all of the day's orders
 ```
 
-## Quick app tour
+### Quick app tour
 
 **Administrator**
 
@@ -62,7 +81,7 @@ Admin  : registration request → approve / reject
 3. **Calendar**: pick a meal and order.
 4. **Credits**: review the balance and transaction history.
 
-## Test accounts
+### Test accounts
 
 | Role | Email |
 |------|-------|
@@ -72,13 +91,24 @@ Admin  : registration request → approve / reject
 
 The demo password is defined in `SmartLunch/Data/IdentitySeeder.cs`; these are local classroom accounts with no real access.
 
-## Requirements
+## Technologies
+
+- C# / .NET 9
+- ASP.NET Core MVC (Razor views)
+- Entity Framework Core 9 (SqlServer)
+- ASP.NET Core Identity (roles and authentication)
+- SQL Server LocalDB
+- Static assets (CSS, JS) in `wwwroot/`
+
+## Getting started
+
+### Requirements
 
 - .NET SDK 9.0
 - SQL Server LocalDB
 - `dotnet-ef` command-line tool (terminal only): `dotnet tool install --global dotnet-ef`
 
-## Installation and run
+### Installation and run
 
 **Visual Studio**
 
@@ -100,7 +130,7 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 
 To reset the demo database, run `scripts/reset-demo.sql`, then start the application once. Demo children must be registered and approved again.
 
-## How to test
+### How to test
 
 The project does not include an automated test project; validation goes through manual walkthroughs.
 
@@ -108,16 +138,7 @@ The project does not include an automated test project; validation goes through 
 2. Follow the **Quick app tour** above on both the parent and administrator sides.
 3. Check the business rules: 8:30 AM cutoff, one active order per child per day, credit refund after cancellation or rejection.
 
-## Technology stack
-
-- C# / .NET 9
-- ASP.NET Core MVC (Razor views)
-- Entity Framework Core 9 (SqlServer)
-- ASP.NET Core Identity (roles and authentication)
-- SQL Server LocalDB
-- Static assets (CSS, JS) in `wwwroot/`
-
-## Project architecture
+## Architecture
 
 ```text
 Browser (Razor views)
@@ -178,6 +199,13 @@ Settings are in `SmartLunch/appsettings.json`:
 - No automated tests are included; validation relies on manual walkthroughs.
 - No online payment is integrated; credits are not tied to any real wallet.
 
+## Possible improvements
+
+- Credit top-up screen, so the balance can be increased beyond refunds.
+- Online payment integration tied to a real wallet.
+- Automated test project (unit and integration tests for the order/credit rules).
+- Email or in-app notifications for approvals, orders and day closures.
+
 ## Privacy and demo data
 
 - The demo children, meals, menus and orders are fictional data.
@@ -202,6 +230,10 @@ Settings are in `SmartLunch/appsettings.json`:
 | [`docs/architecture.md`](docs/architecture.md) | Architecture overview |
 | [`docs/order-credit-flow.md`](docs/order-credit-flow.md) | Order and credit flow |
 
-## Repository
+## Team
+
+Session project for course **420-DW4-AS** at Collège LaSalle, December 2026.
+
+**Team:** Isabelle — @IsadoraEaston · Xuefeng — @NexPathArchitect
 
 <https://github.com/IsadoraEaston/SmartLunch>
