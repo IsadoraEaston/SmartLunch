@@ -1,8 +1,78 @@
 # SmartLunch — Documentation (English)
 
-School lunch ordering application. Session project for course **420-DW4-AS** at Collège LaSalle.
+[Français](README.fr.md) · [English](README.en.md)
 
-> Version française : [README.fr.md](./README.fr.md)
+**SmartLunch** is a school lunch ordering web application. Parents register their children and order from a monthly calendar; the administrator manages meals and menus, reviews registrations, follows the day's orders, and closes exceptional days with refunds.
+
+**SmartLunch** est une application web de commande de repas scolaire. Les parents inscrivent leurs enfants et commandent à partir d'un calendrier mensuel ; l'administrateur gère les repas et les menus, approuve les inscriptions, suit les commandes du jour et ferme les journées exceptionnelles avec remboursement.
+
+Session project for course **420-DW4-AS** at Collège LaSalle. Built with ASP.NET Core MVC (.NET 9), Entity Framework Core 9, ASP.NET Identity and SQL Server LocalDB.
+
+**Team:** Isabelle — @IsadoraEaston · Xuefeng — @NexPathArchitect
+
+## What the app does
+
+**Parent side**
+
+1. The parent adds a child (allergies, food preferences).
+2. The administrator approves or rejects the registration.
+3. Once approved, the parent browses the calendar, can favorite meals, and orders a meal.
+4. Ordering, modification and cancellation are allowed until 8:30 AM on the meal day.
+5. A cancellation before the cutoff refunds the meal as credit to the parent's balance.
+6. The parent can send a message through the contact form.
+
+**Administrator side**
+
+1. Manages meals (price, allergens, active/inactive) and plans the menus (3 meals per open day).
+2. Approves or rejects registrations; a rejection cancels and refunds still-editable orders.
+3. Reviews the day's orders (read-only, totals per meal).
+4. Closes an exceptional day: all orders are cancelled and refunded as credit.
+5. Reads and marks parent messages as read.
+
+## Who it is for
+
+- Parents who manage their children's meals.
+- The school cafeteria administration.
+- A classroom demo project showing an ASP.NET Core MVC architecture with a service layer and EF Core.
+
+## Demo flow
+
+```text
+Parent : register a child → admin approval → order from the calendar
+        → modify / cancel before 8:30 AM → refund as credit
+
+Admin  : registration request → approve / reject
+        → reject: cancel + refund editable orders
+        → day closure: cancel and refund all of the day's orders
+```
+
+## Quick app tour
+
+**Administrator**
+
+1. Sign in with the administrator account.
+2. **Inscriptions**: approve a pending child, or reject one with a reason.
+3. **Meals**: review the meal list, price and allergens.
+4. **Menus**: check the day's menu (3 meals).
+5. **Daily orders**: review the list and totals per meal.
+6. **Messages**: open a message and mark it as read.
+
+**Parent**
+
+1. Sign in with a parent account.
+2. **My children**: review the profile, allergy and status.
+3. **Calendar**: pick a meal and order.
+4. **Credits**: review the balance and transaction history.
+
+## Test accounts
+
+| Role | Email |
+|------|-------|
+| Administrator | admin@smartlunch.test |
+| Parent | parent1@smartlunch.test |
+| Parent | parent2@smartlunch.test |
+
+The demo password is defined in `SmartLunch/Data/IdentitySeeder.cs`; these are local classroom accounts with no real access.
 
 ## Requirements
 
@@ -20,9 +90,11 @@ School lunch ordering application. Session project for course **420-DW4-AS** at 
 
 **Command line**
 
-1. Clone the repository: <https://github.com/IsadoraEaston/SmartLunch>
-2. Apply the migrations: `dotnet ef database update --project SmartLunch`.
-3. Run the application: `dotnet run --project SmartLunch --launch-profile http`.
+```bash
+git clone https://github.com/IsadoraEaston/SmartLunch.git
+dotnet ef database update --project SmartLunch
+dotnet run --project SmartLunch --launch-profile http
+```
 
 Address: <https://localhost:7129> (Visual Studio) or <http://localhost:5065> (command line).
 
@@ -30,32 +102,62 @@ Roles, test accounts and demo data (allergies, meals, menus) are created automat
 
 To reset the demo database, run `scripts/reset-demo.sql`, then start the application once. Demo children must be registered and approved again.
 
-## Test accounts
+## How to test
 
-| Role | Email | Password |
-|------|-------|----------|
-| Administrator | admin@smartlunch.test | `Test123!` |
-| Parent | parent1@smartlunch.test | `Test123!` |
-| Parent | parent2@smartlunch.test | `Test123!` |
+The project does not include an automated test project; validation goes through manual walkthroughs.
 
-## Features
+1. Start the application and sign in with a parent account, then an administrator account.
+2. Follow the **Quick app tour** above on both the parent and administrator sides.
+3. Check the business rules: 8:30 AM cutoff, one active order per child per day, credit refund after cancellation or rejection.
 
-**Administrator**
+## Technology stack
 
-- Meal management (price, allergens, active/inactive)
-- Menu planning (3 meals per open day)
-- Approve or reject child registrations; on rejection, still-editable orders are cancelled and refunded as credit to the parent
-- Daily orders: active orders and totals per meal (read-only)
-- Exceptional day closure, with orders refunded as credit
-- Parent message inbox, with "Read / Unread" status
+- C# / .NET 9
+- ASP.NET Core MVC (Razor views)
+- Entity Framework Core 9 (SqlServer)
+- ASP.NET Core Identity (roles and authentication)
+- SQL Server LocalDB
+- Static assets (CSS, JS) in `wwwroot/`
 
-**Parent**
+## Project architecture
 
-- Child profile, allergies and food preferences
-- Monthly meal calendar (popular meals, favorites added / removed with one click)
-- Order, modification and cancellation until 8:30 AM on the meal day
-- Credit balance and transaction history
-- Contact form
+```text
+Browser (Razor views)
+  → Controllers (Controllers / Controllers/Admin)
+  → Services (OrderService, CreditService)
+  → EF Core (ApplicationDbContext)
+  → SQL Server LocalDB
+
+ASP.NET Identity: roles and authentication (cross-cutting layer)
+```
+
+The order and credit rules live in the service layer, shared by both sides; the controller only passes identifiers, and the price is read back from the database.
+
+## Repository structure
+
+```text
+SmartLunch/
+  Controllers/        parent and admin controllers
+    Admin/            registrations, meals, menus, daily orders, messages
+  Models/             entities, viewmodels, enums
+  Services/           order and credit logic (interfaces + implementations)
+  Data/               ApplicationDbContext, seeders, migrations
+  Views/              Razor views (Parent, Admin, Shared)
+  Areas/Identity/     ASP.NET Identity pages
+  wwwroot/            CSS, JS, static assets
+scripts/
+  reset-demo.sql      reset the demo database
+docs/
+  report, ER diagram, architecture, order-credit flow
+```
+
+## Configuration
+
+Settings are in `SmartLunch/appsettings.json`:
+
+- `SmartLunch:ExtraPortionFee`: extra portion fee ($0.75).
+- `SmartLunch:OrderCutoffHour` / `OrderCutoffMinute`: order cutoff time (8:30 AM).
+- `ConnectionStrings:DefaultConnection`: LocalDB connection string.
 
 ## Business rules
 
@@ -71,22 +173,18 @@ To reset the demo database, run `scripts/reset-demo.sql`, then start the applica
 - A cancellation before the cutoff is refunded as credit; one refund per order.
 - Exceptional closure: all orders for the day are cancelled and refunded as credit.
 
-## Configuration
+## Current status and known limits
 
-Settings are in `SmartLunch/appsettings.json`:
+- The main demo chains work: child registration, approval, ordering, modification/cancellation before the cutoff, credit refund; on the admin side, approval/rejection with refund of editable orders, day closure, daily orders and message inbox.
+- There is no credit top-up screen: the balance comes only from refunds and credits.
+- No automated tests are included; validation relies on manual walkthroughs.
+- No online payment is integrated; credits are not tied to any real wallet.
 
-- `SmartLunch:ExtraPortionFee`: extra portion fee ($0.75).
-- `SmartLunch:OrderCutoffHour` / `OrderCutoffMinute`: order cutoff time (8:30 AM).
-- `ConnectionStrings:DefaultConnection`: LocalDB connection string.
+## Privacy and demo data
 
-## Project structure
-
-- `SmartLunch/Controllers`: admin and parent controllers
-- `SmartLunch/Models`: entities, viewmodels and enums
-- `SmartLunch/Services`: order and credit logic
-- `SmartLunch/Data`: EF Core context, seeders and migrations
-- `SmartLunch/Views`: Razor views
-- `SmartLunch/Areas/Identity`: Identity pages
+- The demo children, meals, menus and orders are fictional data.
+- Email addresses use the `.test` domain; no real personal information is stored.
+- The database is a LocalDB database local to the development machine.
 
 ## Troubleshooting
 
@@ -99,16 +197,13 @@ Settings are in `SmartLunch/appsettings.json`:
 
 ## Documentation
 
-- [Report](./docs/rapport.md)
-- [Database diagram](./docs/er-diagram.md)
-- [Architecture](./docs/architecture.md)
-- [Order and credit flow](./docs/order-credit-flow.md)
+| File | Description |
+|---|---|
+| [`docs/rapport.md`](docs/rapport.md) | Project report |
+| [`docs/er-diagram.md`](docs/er-diagram.md) | Database diagram |
+| [`docs/architecture.md`](docs/architecture.md) | Architecture overview |
+| [`docs/order-credit-flow.md`](docs/order-credit-flow.md) | Order and credit flow |
 
 ## Repository
 
 <https://github.com/IsadoraEaston/SmartLunch>
-
-## Team
-
-- Isabelle — @IsadoraEaston: parent side, entities and data context
-- Xuefeng — @NexPathArchitect: administrator side, order and credit services
