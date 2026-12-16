@@ -38,13 +38,17 @@ SmartLunch brings both sides into the same application, with the order and credi
 
 ## Preview
 
-| Parent calendar | Admin — Meals | Admin — Menus |
+| Parent children | Parent calendar | Parent credits |
 |---|---|---|
-| ![Parent calendar](docs/screenshots/parent-calendar.png) | ![Admin meals](docs/screenshots/admin-meals.png) | ![Admin menus](docs/screenshots/admin-menus.png) |
+| ![Parent children](docs/screenshots/parent-children.png) | ![Parent calendar](docs/screenshots/parent-calendar.png) | ![Parent credits](docs/screenshots/parent-credits.png) |
 
-| Admin — Daily orders | Admin — Messages | Admin — Day closure |
+| Parent order week | Admin meals | Admin menus |
 |---|---|---|
-| ![Admin orders](docs/screenshots/admin-orders-2026-12-03.png) | ![Admin messages](docs/screenshots/admin-messages.png) | ![Admin closure](docs/screenshots/admin-closure-dec2.png) |
+| ![Parent order week](docs/screenshots/parent-order-week.png) | ![Admin meals](docs/screenshots/admin-meals.png) | ![Admin menus](docs/screenshots/admin-menus.png) |
+
+| Admin reject refund | Admin messages | Admin closure |
+|---|---|---|
+| ![Admin reject refund](docs/screenshots/admin-reject-refund.png) | ![Admin messages](docs/screenshots/admin-messages.png) | ![Admin closure](docs/screenshots/admin-closure-dec2.png) |
 
 ## Who it is for
 

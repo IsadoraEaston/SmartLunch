@@ -38,13 +38,17 @@ SmartLunch réunit les deux côtés dans la même application, les règles de co
 
 ## Aperçu
 
-| Calendrier parent | Admin — Repas | Admin — Menus |
+| Mes enfants | Calendrier parent | Mes crédits |
 |---|---|---|
-| ![Calendrier parent](docs/screenshots/parent-calendar.png) | ![Admin repas](docs/screenshots/admin-meals.png) | ![Admin menus](docs/screenshots/admin-menus.png) |
+| ![Mes enfants](docs/screenshots/parent-children.png) | ![Calendrier parent](docs/screenshots/parent-calendar.png) | ![Mes crédits](docs/screenshots/parent-credits.png) |
 
-| Admin — Commandes du jour | Admin — Messages | Admin — Fermeture |
+| Semaine commandée | Admin repas | Admin menus |
 |---|---|---|
-| ![Admin commandes](docs/screenshots/admin-orders-2026-12-03.png) | ![Admin messages](docs/screenshots/admin-messages.png) | ![Admin fermeture](docs/screenshots/admin-closure-dec2.png) |
+| ![Semaine commandée](docs/screenshots/parent-order-week.png) | ![Admin repas](docs/screenshots/admin-meals.png) | ![Admin menus](docs/screenshots/admin-menus.png) |
+
+| Admin rejet + remboursement | Admin messages | Admin fermeture |
+|---|---|---|
+| ![Admin rejet + remboursement](docs/screenshots/admin-reject-refund.png) | ![Admin messages](docs/screenshots/admin-messages.png) | ![Admin fermeture](docs/screenshots/admin-closure-dec2.png) |
 
 ## À qui ça s'adresse
 
