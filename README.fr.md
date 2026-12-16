@@ -132,7 +132,7 @@ Adresse : <https://localhost:7129> (Visual Studio) ou <http://localhost:5065> (l
 
 Les rôles, les comptes de test et les données de démonstration (allergies, repas, menus) sont créés automatiquement au démarrage en environnement de développement. Les menus de démonstration couvrent les jours de semaine du 16 novembre au 18 décembre 2026 ; deux journées pédagogiques y sont fermées (20 novembre et 4 décembre).
 
-Pour remettre la base de démonstration à zéro, exécuter `scripts/reset-demo.sql`, puis relancer l'application une fois. Les enfants de démo sont à réinscrire et à approuver.
+Pour restaurer la base de démonstration : exécuter `scripts/reset-demo.sql`, relancer l'application une fois pour que le seeder recrée les allergies, les repas et les menus, puis exécuter `scripts/seed-demo-data.sql` pour ajouter les enfants, commandes, favoris, messages et soldes de crédit de démo. `scripts/reset-demo.bat` enchaîne ces étapes en un clic.
 
 ### Comment tester
 
@@ -169,7 +169,9 @@ SmartLunch/
   Areas/Identity/     pages ASP.NET Identity
   wwwroot/            CSS, JS, ressources statiques
 scripts/
-  reset-demo.sql      remise à zéro de la base de démonstration
+  reset-demo.sql      efface les données de démo (commandes, enfants, messages, menus, repas, allergies)
+  seed-demo-data.sql  réajoute les enfants, commandes, favoris, messages et soldes de crédit de démo
+  reset-demo.bat      remise à zéro en un clic : effacement, relance de l'app, puis données de démo
 docs/
   rapport, diagramme ER, architecture, flux commande-crédit
 ```
@@ -221,7 +223,7 @@ Les paramètres se trouvent dans `SmartLunch/appsettings.json` :
 - **Base introuvable / erreur de connexion** : appliquer les migrations (`dotnet ef database update --project SmartLunch`) et vérifier que SQL Server LocalDB est démarré.
 - **`dotnet-ef` n'est pas reconnu** : installer l'outil `dotnet tool install --global dotnet-ef`, puis rouvrir le terminal.
 - **Port déjà utilisé** : modifier le port dans `SmartLunch/Properties/launchSettings.json` ou lancer le profil http (5065).
-- **Données de démonstration à réinitialiser** : exécuter `scripts/reset-demo.sql`, puis relancer l'application ; les enfants de démo doivent être réinscrits et approuvés.
+- **Données de démonstration à réinitialiser** : exécuter `scripts/reset-demo.bat` (ou `reset-demo.sql` puis `seed-demo-data.sql`), puis relancer l'application.
 - **Saisie du prix refusée** : utiliser le point pour la décimale à la saisie ; l'affichage utilise la virgule en culture fr-CA.
 - **Erreur de migration** : une seule personne crée les migrations ; une migration déjà poussée ne doit pas être modifiée.
 

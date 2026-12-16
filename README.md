@@ -132,7 +132,7 @@ Address: <https://localhost:7129> (Visual Studio) or <http://localhost:5065> (co
 
 Roles, test accounts and demo data (allergies, meals, menus) are created automatically on startup in development. The demo menus cover weekdays from November 16 to December 18, 2026; two professional development days are closed (November 20 and December 4).
 
-To reset the demo database, run `scripts/reset-demo.sql`, then start the application once. Demo children must be registered and approved again.
+To restore the demo baseline: run `scripts/reset-demo.sql`, start the application once so the seeder recreates allergies, meals and menus, then run `scripts/seed-demo-data.sql` to add the demo children, orders, favorites, messages and credit balances. `scripts/reset-demo.bat` runs these steps in one click.
 
 ### How to test
 
@@ -169,7 +169,9 @@ SmartLunch/
   Areas/Identity/     ASP.NET Identity pages
   wwwroot/            CSS, JS, static assets
 scripts/
-  reset-demo.sql      reset the demo database
+  reset-demo.sql      clear demo data (orders, children, messages, menus, meals, allergies)
+  seed-demo-data.sql  re-add demo children, orders, favorites, messages and credit balances
+  reset-demo.bat      one-click reset: clear, start app to reseed menus, then seed demo data
 docs/
   report, ER diagram, architecture, order-credit flow
 ```
@@ -221,7 +223,7 @@ Settings are in `SmartLunch/appsettings.json`:
 - **Database not found / connection error**: apply the migrations (`dotnet ef database update --project SmartLunch`) and make sure SQL Server LocalDB is running.
 - **`dotnet-ef` not recognized**: install the tool with `dotnet tool install --global dotnet-ef`, then reopen the terminal.
 - **Port already in use**: change the port in `SmartLunch/Properties/launchSettings.json` or run the http profile (5065).
-- **Reset demo data**: run `scripts/reset-demo.sql`, then restart the application; demo children must be registered and approved again.
+- **Reset demo data**: run `scripts/reset-demo.bat` (or `reset-demo.sql` followed by `seed-demo-data.sql`), then restart the application.
 - **Price input rejected**: use a dot for the decimal point when typing; the display uses a comma under the fr-CA culture.
 - **Migration error**: only one person creates migrations; a pushed migration must not be edited.
 
