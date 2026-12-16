@@ -83,13 +83,13 @@ Admin  : registration request → approve / reject
 
 ### Test accounts
 
-| Role | Email |
-|------|-------|
-| Administrator | admin@smartlunch.test |
-| Parent | parent1@smartlunch.test |
-| Parent | parent2@smartlunch.test |
+| Role | Email | Password |
+|------|-------|----------|
+| Administrator | admin@smartlunch.test | `Test123!` |
+| Parent | parent1@smartlunch.test | `Test123!` |
+| Parent | parent2@smartlunch.test | `Test123!` |
 
-The demo password is defined in `SmartLunch/Data/IdentitySeeder.cs`; these are local classroom accounts with no real access.
+All three demo accounts share the password `Test123!`; these are fictional `.test` classroom accounts with no real access.
 
 ## Technologies
 
@@ -234,6 +234,9 @@ Settings are in `SmartLunch/appsettings.json`:
 
 Session project for course **420-DW4-AS** at Collège LaSalle, December 2026.
 
-**Team:** Isabelle — @IsadoraEaston · Xuefeng — @NexPathArchitect
+**Team:**
+
+- **Isabelle** — @IsadoraEaston · Parent side, entities and data.
+- **Xuefeng** — @NexPathArchitect · Admin side, order and credit services.
 
 <https://github.com/IsadoraEaston/SmartLunch>

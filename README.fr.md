@@ -83,13 +83,13 @@ Admin  : demande d'inscription → approbation / rejet
 
 ### Comptes de test
 
-| Rôle | Courriel |
-|------|-----------|
-| Administrateur | admin@smartlunch.test |
-| Parent | parent1@smartlunch.test |
-| Parent | parent2@smartlunch.test |
+| Rôle | Courriel | Mot de passe |
+|------|-----------|--------------|
+| Administrateur | admin@smartlunch.test | `Test123!` |
+| Parent | parent1@smartlunch.test | `Test123!` |
+| Parent | parent2@smartlunch.test | `Test123!` |
 
-Le mot de passe de démonstration est défini dans `SmartLunch/Data/IdentitySeeder.cs` ; ce sont des comptes locaux de cours, sans accès réel.
+Les trois comptes de démo partagent le mot de passe `Test123!` ; ce sont des comptes fictifs de cours en domaine `.test`, sans accès réel.
 
 ## Technologies
 
@@ -234,6 +234,9 @@ Les paramètres se trouvent dans `SmartLunch/appsettings.json` :
 
 Projet de session du cours **420-DW4-AS** au Collège LaSalle, décembre 2026.
 
-**Équipe :** Isabelle — @IsadoraEaston · Xuefeng — @NexPathArchitect
+**Équipe :**
+
+- **Isabelle** — @IsadoraEaston · côté Parent, entités et données.
+- **Xuefeng** — @NexPathArchitect · côté Administrateur, services de commande et de crédit.
 
 <https://github.com/IsadoraEaston/SmartLunch>
