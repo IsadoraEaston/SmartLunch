@@ -111,6 +111,7 @@ All three demo accounts share the password `Test123!`; these are fictional `.tes
 - .NET SDK 9.0
 - SQL Server LocalDB
 - `dotnet-ef` command-line tool (terminal only): `dotnet tool install --global dotnet-ef`
+- `sqlcmd` (SQL Server command-line tools), only needed to run `scripts/reset-demo.bat` or the `.sql` scripts. Alternative: open the `.sql` files in SQL Server Object Explorer (Visual Studio) or SSMS and run them manually.
 
 ### Installation and run
 
@@ -133,6 +134,8 @@ Address: <https://localhost:7129> (Visual Studio) or <http://localhost:5065> (co
 Roles, test accounts and demo data (allergies, meals, menus) are created automatically on startup in development. The demo menus cover weekdays from November 16 to December 18, 2026; two professional development days are closed (November 20 and December 4).
 
 To restore the demo baseline: run `scripts/reset-demo.sql`, start the application once so the seeder recreates allergies, meals and menus, then run `scripts/seed-demo-data.sql` to add the demo children, orders, favorites, messages and credit balances. `scripts/reset-demo.bat` runs these steps in one click.
+
+Note: the two demo "credit top-ups" use the Refund transaction type (the model has no top-up type), so the UI labels them "Remboursement (annulation)"; this is a seed-data artifact, not a functional issue.
 
 ### How to test
 

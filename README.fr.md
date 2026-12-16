@@ -111,6 +111,7 @@ Les trois comptes de démo partagent le mot de passe `Test123!` ; ce sont des co
 - .NET SDK 9.0
 - SQL Server LocalDB
 - Outil en ligne de commande `dotnet-ef` (terminal uniquement) : `dotnet tool install --global dotnet-ef`
+- `sqlcmd` (outil en ligne de commande SQL Server), nécessaire uniquement pour exécuter `scripts/reset-demo.bat` ou les scripts `.sql`. Alternative : ouvrir les fichiers `.sql` dans SQL Server Object Explorer (Visual Studio) ou SSMS et les exécuter manuellement.
 
 ### Installation et lancement
 
@@ -133,6 +134,8 @@ Adresse : <https://localhost:7129> (Visual Studio) ou <http://localhost:5065> (l
 Les rôles, les comptes de test et les données de démonstration (allergies, repas, menus) sont créés automatiquement au démarrage en environnement de développement. Les menus de démonstration couvrent les jours de semaine du 16 novembre au 18 décembre 2026 ; deux journées pédagogiques y sont fermées (20 novembre et 4 décembre).
 
 Pour restaurer la base de démonstration : exécuter `scripts/reset-demo.sql`, relancer l'application une fois pour que le seeder recrée les allergies, les repas et les menus, puis exécuter `scripts/seed-demo-data.sql` pour ajouter les enfants, commandes, favoris, messages et soldes de crédit de démo. `scripts/reset-demo.bat` enchaîne ces étapes en un clic.
+
+Note : les deux « recharges » de démonstration utilisent le type de transaction Remboursement (le modèle n'a pas de type « recharge ») ; l'interface les étiquette donc « Remboursement (annulation) ». C'est un artefact des données de démonstration, pas un problème fonctionnel.
 
 ### Comment tester
 

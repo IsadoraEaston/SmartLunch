@@ -12,6 +12,8 @@
 -- Le solde de chaque parent est recalculé comme somme des transactions.
 -- Deux inscriptions en attente : Zoe à approuver, Jade à rejeter en démo
 -- (son commande active sera annulée et remboursée par le rejet).
+-- Horodatage : SYSDATETIME() (heure locale), pour rester cohérent avec le
+-- DateTime.Now utilisé par l'application (ne pas utiliser SYSUTCDATETIME/UTC).
 --
 -- Exemple :
 --   sqlcmd -S "(localdb)\mssqllocaldb" -d aspnet-SmartLunch-a7f2591a-a196-45b3-ab7e-fc5a43b6c853 -E -i scripts\seed-demo-data.sql
@@ -105,49 +107,49 @@ INSERT INTO FavoriteMeals (ChildId, MealId) SELECT @Lea,    Id FROM Meals WHERE 
 -- Élodie · 02/12 · Lasagne maison + portion suppl. · ANNULÉE
 IF NOT EXISTS (SELECT 1 FROM Orders WHERE ChildId = @Elodie AND Date = '2026-12-02')
 INSERT INTO Orders (ChildId, MealId, Date, HasExtraPortion, UnitPrice, ExtraFee, TotalPrice, Status, CreatedAt, CancelledAt)
-SELECT @Elodie, m.Id, '2026-12-02', 1, m.Price, 0.75, m.Price + 0.75, 1, SYSUTCDATETIME(), SYSUTCDATETIME()
+SELECT @Elodie, m.Id, '2026-12-02', 1, m.Price, 0.75, m.Price + 0.75, 1, SYSDATETIME(), SYSDATETIME()
 FROM Meals m WHERE m.Name = N'Lasagne maison';
 
 -- Élodie · 03/12 · Doigts de poulet + portion suppl. · ACTIVE (historique)
 IF NOT EXISTS (SELECT 1 FROM Orders WHERE ChildId = @Elodie AND Date = '2026-12-03')
 INSERT INTO Orders (ChildId, MealId, Date, HasExtraPortion, UnitPrice, ExtraFee, TotalPrice, Status, CreatedAt, CancelledAt)
-SELECT @Elodie, m.Id, '2026-12-03', 1, m.Price, 0.75, m.Price + 0.75, 0, SYSUTCDATETIME(), NULL
+SELECT @Elodie, m.Id, '2026-12-03', 1, m.Price, 0.75, m.Price + 0.75, 0, SYSDATETIME(), NULL
 FROM Meals m WHERE m.Name = N'Doigts de poulet';
 
 -- Thomas · 15/12 · Crêpes jambon et fromage · ACTIVE
 IF NOT EXISTS (SELECT 1 FROM Orders WHERE ChildId = @Thomas AND Date = '2026-12-15')
 INSERT INTO Orders (ChildId, MealId, Date, HasExtraPortion, UnitPrice, ExtraFee, TotalPrice, Status, CreatedAt, CancelledAt)
-SELECT @Thomas, m.Id, '2026-12-15', 0, m.Price, 0.00, m.Price, 0, SYSUTCDATETIME(), NULL
+SELECT @Thomas, m.Id, '2026-12-15', 0, m.Price, 0.00, m.Price, 0, SYSDATETIME(), NULL
 FROM Meals m WHERE m.Name = N'Crêpes jambon et fromage';
 
 -- Nathan · 15/12 · Boulettes végé + portion suppl. · ACTIVE
 IF NOT EXISTS (SELECT 1 FROM Orders WHERE ChildId = @Nathan AND Date = '2026-12-15')
 INSERT INTO Orders (ChildId, MealId, Date, HasExtraPortion, UnitPrice, ExtraFee, TotalPrice, Status, CreatedAt, CancelledAt)
-SELECT @Nathan, m.Id, '2026-12-15', 1, m.Price, 0.75, m.Price + 0.75, 0, SYSUTCDATETIME(), NULL
+SELECT @Nathan, m.Id, '2026-12-15', 1, m.Price, 0.75, m.Price + 0.75, 0, SYSDATETIME(), NULL
 FROM Meals m WHERE m.Name = N'Boulettes végé';
 
 -- Léa · 16/12 · Macaroni au fromage + portion suppl. · ACTIVE
 IF NOT EXISTS (SELECT 1 FROM Orders WHERE ChildId = @Lea AND Date = '2026-12-16')
 INSERT INTO Orders (ChildId, MealId, Date, HasExtraPortion, UnitPrice, ExtraFee, TotalPrice, Status, CreatedAt, CancelledAt)
-SELECT @Lea, m.Id, '2026-12-16', 1, m.Price, 0.75, m.Price + 0.75, 0, SYSUTCDATETIME(), NULL
+SELECT @Lea, m.Id, '2026-12-16', 1, m.Price, 0.75, m.Price + 0.75, 0, SYSDATETIME(), NULL
 FROM Meals m WHERE m.Name = N'Macaroni au fromage';
 
 -- Marc · 17/12 · Pizza pochette · ACTIVE
 IF NOT EXISTS (SELECT 1 FROM Orders WHERE ChildId = @Marc AND Date = '2026-12-17')
 INSERT INTO Orders (ChildId, MealId, Date, HasExtraPortion, UnitPrice, ExtraFee, TotalPrice, Status, CreatedAt, CancelledAt)
-SELECT @Marc, m.Id, '2026-12-17', 0, m.Price, 0.00, m.Price, 0, SYSUTCDATETIME(), NULL
+SELECT @Marc, m.Id, '2026-12-17', 0, m.Price, 0.00, m.Price, 0, SYSDATETIME(), NULL
 FROM Meals m WHERE m.Name = N'Pizza pochette';
 
 -- Félix · 17/12 · Burger de bœuf + portion suppl. · ACTIVE
 IF NOT EXISTS (SELECT 1 FROM Orders WHERE ChildId = @Felix AND Date = '2026-12-17')
 INSERT INTO Orders (ChildId, MealId, Date, HasExtraPortion, UnitPrice, ExtraFee, TotalPrice, Status, CreatedAt, CancelledAt)
-SELECT @Felix, m.Id, '2026-12-17', 1, m.Price, 0.75, m.Price + 0.75, 0, SYSUTCDATETIME(), NULL
+SELECT @Felix, m.Id, '2026-12-17', 1, m.Price, 0.75, m.Price + 0.75, 0, SYSDATETIME(), NULL
 FROM Meals m WHERE m.Name = N'Burger de bœuf';
 
 -- Jade · 16/12 · Pâtes sauce Alfredo · ACTIVE (sera annulée + remboursée au rejet)
 IF NOT EXISTS (SELECT 1 FROM Orders WHERE ChildId = @Jade AND Date = '2026-12-16')
 INSERT INTO Orders (ChildId, MealId, Date, HasExtraPortion, UnitPrice, ExtraFee, TotalPrice, Status, CreatedAt, CancelledAt)
-SELECT @Jade, m.Id, '2026-12-16', 0, m.Price, 0.00, m.Price, 0, SYSUTCDATETIME(), NULL
+SELECT @Jade, m.Id, '2026-12-16', 0, m.Price, 0.00, m.Price, 0, SYSDATETIME(), NULL
 FROM Meals m WHERE m.Name = N'Pâtes sauce Alfredo';
 
 -- =====================================================================
@@ -166,12 +168,15 @@ FROM Orders o WHERE o.Id = @OElodieAnnule;
 -- Recharges de démonstration (aucune page de recharge en production).
 -- Soldes visés avant démo : Marie 9,00 $ · Luc 3,00 $.
 -- Après le rejet de Jade, sa commande de 7,00 $ est remboursée : Luc passe à 10,00 $.
+-- Type 0 (Remboursement) utilisé par commodité : l'énumération n'a pas de type
+-- « recharge » ; l'étiquette affichée est donc « Remboursement (annulation) ».
+-- C'est un artefact des données de démonstration, à expliquer si le prof demande.
 IF NOT EXISTS (SELECT 1 FROM CreditTransactions WHERE ParentId = @Marie AND Reason LIKE N'Recharge%')
 INSERT INTO CreditTransactions (ParentId, OrderId, Amount, Type, Date, Reason)
-VALUES (@Marie, NULL, 30.25, 0, SYSUTCDATETIME(), N'Recharge de crédit (démonstration)');
+VALUES (@Marie, NULL, 30.25, 0, SYSDATETIME(), N'Recharge de crédit (démonstration)');
 IF NOT EXISTS (SELECT 1 FROM CreditTransactions WHERE ParentId = @Luc AND Reason LIKE N'Recharge%')
 INSERT INTO CreditTransactions (ParentId, OrderId, Amount, Type, Date, Reason)
-VALUES (@Luc, NULL, 25.00, 0, SYSUTCDATETIME(), N'Recharge de crédit (démonstration)');
+VALUES (@Luc, NULL, 25.00, 0, SYSDATETIME(), N'Recharge de crédit (démonstration)');
 
 -- Débits Usage sur chaque commande active (montant = total de la commande).
 INSERT INTO CreditTransactions (ParentId, OrderId, Amount, Type, Date, Reason)
@@ -187,11 +192,11 @@ WHERE o.Status = 0
 
 IF NOT EXISTS (SELECT 1 FROM ContactMessages WHERE ParentId = @Marie AND ChildId = @Elodie)
 INSERT INTO ContactMessages (ParentId, ChildId, Message, SentAt, IsRead)
-VALUES (@Marie, @Elodie, N'Bonjour, je voudrais confirmer le repas de jeudi pour Élodie. Merci.', SYSUTCDATETIME(), 0);
+VALUES (@Marie, @Elodie, N'Bonjour, je voudrais confirmer le repas de jeudi pour Élodie. Merci.', SYSDATETIME(), 0);
 
 IF NOT EXISTS (SELECT 1 FROM ContactMessages WHERE ParentId = @Luc AND ChildId = @Marc)
 INSERT INTO ContactMessages (ParentId, ChildId, Message, SentAt, IsRead)
-VALUES (@Luc, @Marc, N'Bonjour, est-il possible de changer le repas de Marc pour la semaine prochaine ? Merci.', SYSUTCDATETIME(), 1);
+VALUES (@Luc, @Marc, N'Bonjour, est-il possible de changer le repas de Marc pour la semaine prochaine ? Merci.', SYSDATETIME(), 1);
 
 -- =====================================================================
 -- 7. Recalcul des soldes : solde = somme des transactions du parent
