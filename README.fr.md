@@ -242,6 +242,8 @@ Les paramètres se trouvent dans `SmartLunch/appsettings.json` :
 | [`docs/order-credit-flow.md`](docs/order-credit-flow.md) | Flux commande et crédit |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Guide de déploiement — installation, initialisation de la BD, comptes de démo |
 
+> Le rapport de projet final est soumis séparément en document Word ; `docs/rapport.md` est la version markdown du dépôt.
+
 ## Équipe
 
 Projet de session du cours **420-DW4-AS** au Collège LaSalle, décembre 2026.

@@ -242,6 +242,8 @@ Settings are in `SmartLunch/appsettings.json`:
 | [`docs/order-credit-flow.md`](docs/order-credit-flow.md) | Order and credit flow |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deployment guide — installation, database setup, demo accounts (FR) |
 
+> The final project report is submitted separately as a Word document; `docs/rapport.md` is the in-repository markdown version.
+
 ## Team
 
 Session project for course **420-DW4-AS** at Collège LaSalle, December 2026.
