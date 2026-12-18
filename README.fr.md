@@ -115,6 +115,8 @@ Les trois comptes de démo partagent le mot de passe `Test123!` ; ce sont des co
 
 ### Installation et lancement
 
+Guide détaillé étape par étape : [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
 **Visual Studio**
 
 1. Cloner le dépôt : <https://github.com/IsadoraEaston/SmartLunch>
@@ -238,6 +240,7 @@ Les paramètres se trouvent dans `SmartLunch/appsettings.json` :
 | [`docs/er-diagram.md`](docs/er-diagram.md) | Diagramme de la base de données |
 | [`docs/architecture.md`](docs/architecture.md) | Vue d'ensemble de l'architecture |
 | [`docs/order-credit-flow.md`](docs/order-credit-flow.md) | Flux commande et crédit |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Guide de déploiement — installation, initialisation de la BD, comptes de démo |
 
 ## Équipe
 

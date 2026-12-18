@@ -115,6 +115,8 @@ All three demo accounts share the password `Test123!`; these are fictional `.tes
 
 ### Installation and run
 
+Full step-by-step guide: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (FR).
+
 **Visual Studio**
 
 1. Clone the repository: <https://github.com/IsadoraEaston/SmartLunch>
@@ -238,6 +240,7 @@ Settings are in `SmartLunch/appsettings.json`:
 | [`docs/er-diagram.md`](docs/er-diagram.md) | Database diagram |
 | [`docs/architecture.md`](docs/architecture.md) | Architecture overview |
 | [`docs/order-credit-flow.md`](docs/order-credit-flow.md) | Order and credit flow |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Deployment guide — installation, database setup, demo accounts (FR) |
 
 ## Team
 
