@@ -1,31 +1,54 @@
-# SmartLunch — Application de commande de repas scolaire
+<div align="center">
+
+# SmartLunch
+
+**La commande de repas scolaire pour les parents et le personnel de la cantine.**
+Enfants, allergies, menus mensuels, approbations, commandes du jour et remboursements dans une application ASP.NET Core MVC.
+
+![.NET](https://img.shields.io/badge/.NET-9-512BD4?logo=dotnet&logoColor=white)
+![ASP.NET MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-8B511F?logo=dotnet&logoColor=white)
+![EF Core](https://img.shields.io/badge/EF%20Core-9.0-512BD4)
+![Identity](https://img.shields.io/badge/ASP.NET%20Identity-Auth-5C2D91)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-LocalDB-CC2927?logo=sqlserver&logoColor=white)
 
 [English](README.md) · [Français](README.fr.md)
 
-**SmartLunch** est une application web de commande de repas scolaire. Les parents inscrivent leurs enfants et commandent à partir d'un calendrier mensuel ; l'administrateur gère les repas et les menus, approuve les inscriptions, suit les commandes du jour et ferme les journées exceptionnelles avec remboursement.
+</div>
 
-Projet de session du cours **420-DW4-AS** au Collège LaSalle. Réalisé en ASP.NET Core MVC (.NET 9), Entity Framework Core 9, ASP.NET Identity et SQL Server LocalDB.
+---
 
-**Équipe :** Isabelle — @IsadoraEaston · Xuefeng — @NexPathArchitect
+## Le problème
 
-## Ce que fait l'application
+Coordonner les repas scolaires, c'est complexe : les parents gèrent leurs enfants, les allergies et un menu mensuel, tandis que l'administration de la cantine doit approuver les inscriptions, planifier les repas, suivre les commandes du jour et gérer les fermetures exceptionnelles avec remboursement. Les tableurs et les appels téléphoniques ne suivent pas qui a commandé quoi, qui détient un crédit, ni ce qui se passe après une annulation.
 
-**Côté Parent**
+## La solution
 
-1. Le parent ajoute un enfant (allergies, préférences alimentaires).
-2. L'administrateur approuve ou rejette l'inscription.
-3. Une fois approuvé, le parent consulte le calendrier, peut ajouter des repas en favoris et commande un repas.
-4. La commande, la modification et l'annulation sont possibles jusqu'à 8 h 30 le jour même.
-5. Une annulation avant la limite rembourse le repas en crédit sur le solde du parent.
-6. Le parent peut envoyer un message via le formulaire de contact.
+SmartLunch réunit les deux côtés dans la même application, les règles de commande et de crédit étant appliquées côté serveur.
 
-**Côté Administrateur**
+| | Fonctionnalité | Détail |
+|---|---|---|
+| 👨‍👩‍👧 | **Compte parent** | Inscrire un enfant (allergies, préférences), mettre des repas en favoris et commander au calendrier mensuel. |
+| ✅ | **Circuit d'approbation** | L'admin approuve ou rejette les inscriptions ; un rejet annule et rembourse les commandes encore modifiables. |
+| 📅 | **Menu mensuel** | Trois repas par journée ouverte ; les journées fermées sont indiquées ; une seule commande active par enfant et par jour. |
+| ⏰ | **Limite 8 h 30** | Commander, modifier ou annuler jusqu'à 8 h 30 le jour même ; une journée passée est fermée à toute opération. |
+| 💳 | **Remboursements en crédit** | Une annulation avant la limite rembourse le repas en crédit ; un seul remboursement par commande. |
+| 🍽️ | **Repas et menus** | L'admin gère les repas (prix, allergènes, actif/inactif) et planifie le menu du jour. |
+| 📋 | **Commandes du jour** | Liste en lecture seule avec les totaux par repas ; boîte de messages, marque comme lu. |
+| 🔒 | **Sécurisé par conception** | Prix et crédits calculés côté serveur ; un parent ne voit que ses propres enfants ; les rôles Identity séparent parent et admin. |
 
-1. Gère les repas (prix, allergènes, actif/inactif) et planifie les menus (3 repas par journée ouverte).
-2. Approuve ou rejette les inscriptions ; un rejet annule et rembourse les commandes encore modifiables.
-3. Consulte les commandes du jour (lecture seule, totaux par repas).
-4. Ferme une journée exceptionnellement : toutes les commandes sont annulées et remboursées en crédit.
-5. Lit et marque comme lues les messages des parents.
+## Aperçu
+
+| Mes enfants | Calendrier parent | Mes crédits |
+|---|---|---|
+| ![Mes enfants](docs/screenshots/parent-children.png) | ![Calendrier parent](docs/screenshots/parent-calendar.png) | ![Mes crédits](docs/screenshots/parent-credits.png) |
+
+| Semaine commandée | Admin repas | Admin menus |
+|---|---|---|
+| ![Semaine commandée](docs/screenshots/parent-order-week.png) | ![Admin repas](docs/screenshots/admin-meals.png) | ![Admin menus](docs/screenshots/admin-menus.png) |
+
+| Admin rejet + remboursement | Admin messages | Admin fermeture |
+|---|---|---|
+| ![Admin rejet + remboursement](docs/screenshots/admin-reject-refund.png) | ![Admin messages](docs/screenshots/admin-messages.png) | ![Admin fermeture](docs/screenshots/admin-closure-dec2.png) |
 
 ## À qui ça s'adresse
 
@@ -44,7 +67,7 @@ Admin  : demande d'inscription → approbation / rejet
         → fermeture de journée : annulation et remboursement de toutes les commandes du jour
 ```
 
-## Parcours rapide
+### Parcours rapide
 
 **Administrateur**
 
@@ -62,23 +85,35 @@ Admin  : demande d'inscription → approbation / rejet
 3. **Calendrier** : choisir un repas et commander.
 4. **Crédits** : consulter le solde et l'historique des transactions.
 
-## Comptes de test
+### Comptes de test
 
-| Rôle | Courriel |
-|------|-----------|
-| Administrateur | admin@smartlunch.test |
-| Parent | parent1@smartlunch.test |
-| Parent | parent2@smartlunch.test |
+| Rôle | Courriel | Mot de passe |
+|------|-----------|--------------|
+| Administrateur | admin@smartlunch.test | `Test123!` |
+| Parent | parent1@smartlunch.test | `Test123!` |
+| Parent | parent2@smartlunch.test | `Test123!` |
 
-Le mot de passe de démonstration est défini dans `SmartLunch/Data/IdentitySeeder.cs` ; ce sont des comptes locaux de cours, sans accès réel.
+Les trois comptes de démo partagent le mot de passe `Test123!` ; ce sont des comptes fictifs de cours en domaine `.test`, sans accès réel.
 
-## Prérequis
+## Technologies
+
+- C# / .NET 9
+- ASP.NET Core MVC (vues Razor)
+- Entity Framework Core 9 (SqlServer)
+- ASP.NET Core Identity (rôles et authentification)
+- SQL Server LocalDB
+- Ressources statiques (CSS, JS) dans `wwwroot/`
+
+## Démarrer
+
+### Prérequis
 
 - .NET SDK 9.0
 - SQL Server LocalDB
 - Outil en ligne de commande `dotnet-ef` (terminal uniquement) : `dotnet tool install --global dotnet-ef`
+- `sqlcmd` (outil en ligne de commande SQL Server), nécessaire uniquement pour exécuter `scripts/reset-demo.bat` ou les scripts `.sql`. Alternative : ouvrir les fichiers `.sql` dans SQL Server Object Explorer (Visual Studio) ou SSMS et les exécuter manuellement.
 
-## Installation et lancement
+### Installation et lancement
 
 **Visual Studio**
 
@@ -98,9 +133,11 @@ Adresse : <https://localhost:7129> (Visual Studio) ou <http://localhost:5065> (l
 
 Les rôles, les comptes de test et les données de démonstration (allergies, repas, menus) sont créés automatiquement au démarrage en environnement de développement. Les menus de démonstration couvrent les jours de semaine du 16 novembre au 18 décembre 2026 ; deux journées pédagogiques y sont fermées (20 novembre et 4 décembre).
 
-Pour remettre la base de démonstration à zéro, exécuter `scripts/reset-demo.sql`, puis relancer l'application une fois. Les enfants de démo sont à réinscrire et à approuver.
+Pour restaurer la base de démonstration : exécuter `scripts/reset-demo.sql`, relancer l'application une fois pour que le seeder recrée les allergies, les repas et les menus, puis exécuter `scripts/seed-demo-data.sql` pour ajouter les enfants, commandes, favoris, messages et soldes de crédit de démo. `scripts/reset-demo.bat` enchaîne ces étapes en un clic.
 
-## Comment tester
+Note : les deux « recharges » de démonstration utilisent le type de transaction Remboursement (le modèle n'a pas de type « recharge ») ; l'interface les étiquette donc « Remboursement (annulation) ». C'est un artefact des données de démonstration, pas un problème fonctionnel.
+
+### Comment tester
 
 Le projet ne contient pas de projet de test automatisé ; la validation se fait par des parcours manuels.
 
@@ -108,16 +145,7 @@ Le projet ne contient pas de projet de test automatisé ; la validation se fait 
 2. Suivre le **Parcours rapide** ci-dessus côté Parent et côté Administrateur.
 3. Vérifier les règles métier : limite de 8 h 30, une seule commande active par enfant et par jour, remboursement en crédit après annulation ou rejet.
 
-## Stack technologique
-
-- C# / .NET 9
-- ASP.NET Core MVC (vues Razor)
-- Entity Framework Core 9 (SqlServer)
-- ASP.NET Core Identity (rôles et authentification)
-- SQL Server LocalDB
-- Ressources statiques (CSS, JS) dans `wwwroot/`
-
-## Architecture du projet
+## Architecture
 
 ```text
 Navigateur (vues Razor)
@@ -144,7 +172,9 @@ SmartLunch/
   Areas/Identity/     pages ASP.NET Identity
   wwwroot/            CSS, JS, ressources statiques
 scripts/
-  reset-demo.sql      remise à zéro de la base de démonstration
+  reset-demo.sql      efface les données de démo (commandes, enfants, messages, menus, repas, allergies)
+  seed-demo-data.sql  réajoute les enfants, commandes, favoris, messages et soldes de crédit de démo
+  reset-demo.bat      remise à zéro en un clic : effacement, relance de l'app, puis données de démo
 docs/
   rapport, diagramme ER, architecture, flux commande-crédit
 ```
@@ -178,6 +208,13 @@ Les paramètres se trouvent dans `SmartLunch/appsettings.json` :
 - Aucun test automatisé n'est inclus ; la validation repose sur des parcours manuels.
 - Aucun paiement en ligne n'est intégré ; les crédits ne sont reliés à aucun vrai portefeuille.
 
+## Évolutions possibles
+
+- Écran de recharge de crédit, pour augmenter le solde au-delà des remboursements.
+- Intégration d'un paiement en ligne relié à un vrai portefeuille.
+- Projet de test automatisé (tests unitaires et d'intégration pour les règles commande/crédit).
+- Notifications par courriel ou dans l'application pour les approbations, commandes et fermetures de journée.
+
 ## Données de démo et confidentialité
 
 - Les enfants, repas, menus et commandes de démonstration sont des données fictives.
@@ -189,7 +226,7 @@ Les paramètres se trouvent dans `SmartLunch/appsettings.json` :
 - **Base introuvable / erreur de connexion** : appliquer les migrations (`dotnet ef database update --project SmartLunch`) et vérifier que SQL Server LocalDB est démarré.
 - **`dotnet-ef` n'est pas reconnu** : installer l'outil `dotnet tool install --global dotnet-ef`, puis rouvrir le terminal.
 - **Port déjà utilisé** : modifier le port dans `SmartLunch/Properties/launchSettings.json` ou lancer le profil http (5065).
-- **Données de démonstration à réinitialiser** : exécuter `scripts/reset-demo.sql`, puis relancer l'application ; les enfants de démo doivent être réinscrits et approuvés.
+- **Données de démonstration à réinitialiser** : exécuter `scripts/reset-demo.bat` (ou `reset-demo.sql` puis `seed-demo-data.sql`), puis relancer l'application.
 - **Saisie du prix refusée** : utiliser le point pour la décimale à la saisie ; l'affichage utilise la virgule en culture fr-CA.
 - **Erreur de migration** : une seule personne crée les migrations ; une migration déjà poussée ne doit pas être modifiée.
 
@@ -202,6 +239,13 @@ Les paramètres se trouvent dans `SmartLunch/appsettings.json` :
 | [`docs/architecture.md`](docs/architecture.md) | Vue d'ensemble de l'architecture |
 | [`docs/order-credit-flow.md`](docs/order-credit-flow.md) | Flux commande et crédit |
 
-## Dépôt
+## Équipe
+
+Projet de session du cours **420-DW4-AS** au Collège LaSalle, décembre 2026.
+
+**Équipe :**
+
+- **Isabelle** — @IsadoraEaston · côté Parent, entités et données.
+- **Xuefeng** — @NexPathArchitect · côté Administrateur, services de commande et de crédit.
 
 <https://github.com/IsadoraEaston/SmartLunch>
